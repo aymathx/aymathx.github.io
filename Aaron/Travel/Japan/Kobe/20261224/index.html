@@ -337,6 +337,9 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .tot-big { text-align: center; font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.25; font-variant-numeric: tabular-nums; }
 .tot-sub { text-align: center; font-size: 12.5px; color: var(--muted); }
 .tot-sub span { white-space: nowrap; }
+/* 資訊頁快速跳轉列多了 TAX，縮小間距讓 7 顆放得下 */
+#quickNav { gap: 3px; }
+#quickNav button { padding-left: 5px; padding-right: 5px; letter-spacing: 0; }
 /* 誰的（1C）：合計列＋分開明細 */
 .own-line { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--card-bd); font-size: 12.5px; color: var(--ink-2); }
 .own-line .grow { flex: 1; min-width: 0; }
@@ -640,7 +643,7 @@ html.dark .fullcard .btn-ghost { background: #fff; }
   <div class="kicker" id="countdown">KOBE CHRISTMAS 2026</div>
   <div class="title">【 神戸聖誕之旅 】</div>
   <nav class="quick-nav" id="quickNav" aria-label="資訊頁快速跳轉" hidden>
-    <button data-jump="sec-visit">VISIT</button><button data-jump="sec-map">MAP</button><button data-jump="sec-emg">EMERGENCY</button><button data-jump="sec-hotel">HOTEL</button><button data-jump="sec-res">RESERVATIONS</button><button data-jump="sec-data">DATA</button>
+    <button data-jump="sec-visit">VISIT</button><button data-jump="sec-tax">TAX</button><button data-jump="sec-map">MAP</button><button data-jump="sec-emg">EMERGENCY</button><button data-jump="sec-hotel">HOTEL</button><button data-jump="sec-res">RESERVATIONS</button><button data-jump="sec-data">DATA</button>
   </nav>
 </header>
 
@@ -805,6 +808,7 @@ const TRIP_DEFAULT = {
         { id: 'd4e7', time: '14:05', est: true, type: 'LODGING', title: '回飯店取行李', sub: '從 LIMA COFFEE 走路約 10 分｜最晚 14:05', map: HOTEL.map },
         { id: 'd4e8', time: '14:20', est: true, icon: 'taxi', type: 'TRANSPORT', title: '計程車 → 神戸空港', sub: '約 20 分｜15:10 前要辦好手續｜跟司機說「海上アクセスターミナル（ベイ・シャトル乗り場）」', map: '神戸空港 海上アクセスターミナル', warn: '錯過 15:30 船：下一班 17:00（T1 約 17:40），只剩約 3 小時 15 分' },
         { id: 'd4e9', time: '15:30', end: '16:01', icon: 'boat', type: 'TRANSPORT', title: '高速船 神戸空港 → 關西機場', sub: '¥1,880｜接駁巴士到 T1 約 16:10｜現行時刻表，12 月前再確認｜備案 17:00、18:00', url: 'https://www.kobe-access.jp/', res: 'boat-out' },
+        { id: 'd4e9t', time: '16:15', est: true, type: 'FLIGHT', title: 'KIX T1 4F 退稅確認（託運前）', sub: '退稅機刷護照，或 Visit Japan Web 連機場專用 Wi-Fi｜17:55 櫃台開之前做完', desc: '紅燈：帶商品到海關檢查區。\n同一張收據的東西要全部出示，少一件整張都不能確認。\n食品、飲料、化妝品在日本用掉的就不能確認；已用掉的不要刷機台，向海關櫃台申報。', warn: '一定要在託運行李之前完成', map: '関西国際空港 第1ターミナル' },
         { id: 'd4e10', time: '17:55', est: true, type: 'FLIGHT', title: 'AirAsia 櫃台開放報到', sub: 'KIX T1 4F 國際線｜櫃台 19:55 關閉、登機門 20:35 關閉', map: '関西国際空港 第1ターミナル' },
         { id: 'd4e11', time: '20:55', official: true, type: 'FLIGHT', title: 'AirAsia AK 177 起飛', sub: 'KIX T1 20:55 → TPE T1 23:15｜托運 40kg＋手提 7kg（每人，可以多買）', res: 'flight-back' }
       ]
@@ -868,9 +872,12 @@ const TODOS = [
   { id: 't-icoca', due: '2026-12-17', text: '兩人 iPhone Wallet 加 ICOCA，出發前先試一次儲值' },
   { id: 't-vjw', due: '2026-12-17', text: '填 Visit Japan Web，QR 存進 APP' },
   { id: 't-week', due: '2026-12-17', text: '出發前 1 週：AirAsia 航班、高速船時刻、天氣、USJ 場次' },
+  { id: 't-tax-vjw', due: '2026-12-17', text: '退稅：看 Visit Japan Web 的退稅登錄，想好要用哪種退款方式' },
   { id: 't-hotel-cancel', due: '2026-12-21', text: '飯店 12/22 前免費取消：確認行程不變' },
   { id: 't-boat-weather', due: '2026-12-23', text: '12/23 與 12/26 14:00 後看高速船停航公告（kobe-access.jp）' },
   { id: 't-offline', due: '2026-12-23', text: '出發前一晚：資訊 → 按「離線準備」；行李隔天帶到學校' }
+  ,{ id: 't-tax-pack', due: '2026-12-26', text: '退稅：晚上把收據和免稅品放在一起，要出示的先不要壓在箱底' },
+  { id: 't-tax-kix', due: '2026-12-27', text: '退稅：KIX T1 4F，託運行李前做完退稅確認' }
 ];
 
 /* 打包清單、伴手禮清單（舊版內容；可在 APP 裡改） */
@@ -975,7 +982,11 @@ const PHRASES = {
     ['不好意思，不需要袋子，謝謝。', 'すみません、袋は大丈夫です。ありがとうございます。'],
     ['請問可以包成禮物嗎？謝謝。', 'すみません、プレゼント用に包んでいただけますか？よろしくお願いします。'],
     ['請問有北星的「大人の鉛筆」嗎？謝謝。', 'すみません、北星鉛筆の「大人の鉛筆」はありますか？教えていただけると助かります。'],
-    ['請問〇〇在哪裡？謝謝。', 'すみません、〇〇はどこにありますか？教えていただけると助かります。']
+    ['請問〇〇在哪裡？謝謝。', 'すみません、〇〇はどこにありますか？教えていただけると助かります。'],
+    ['我要辦退稅，這是護照。', '免税の手続きをお願いします。パスポートです。'],
+    ['退款方式有哪些？', '返金方法は何がありますか。'],
+    ['可以在機場領現金嗎？', '空港で現金で返金を受け取れますか。'],
+    ['要收手續費嗎？', '手数料はかかりますか。']
   ],
   '緊急': [
     ['救命！請幫幫我！', '助けてください！お願いします！'],
@@ -1185,7 +1196,7 @@ const K = {
   trip: 'ox26.trip2', tripVer: 'ox26.tripVer', exp: 'ox26.exp', rate: 'ox26.rate', wx: 'ox26.wx2',
   rit: 'ox26.rit2', todo: 'ox26.todo', res: 'ox26.res', shows: 'ox26.usjShows', usjSeen: 'ox26.usjSeen',
   map: 'ox26.map', contacts: 'ox26.contacts', ui: 'ox26.ui',
-  budget: 'ox26.budget', check: 'ox26.check', med: 'ox26.med', disp: 'ox26.disp', packVer: 'ox26.packVer'
+  budget: 'ox26.budget', check: 'ox26.check', med: 'ox26.med', disp: 'ox26.disp', packVer: 'ox26.packVer', taxVer: 'ox26.taxVer'
 };
 const OLD_KEYS = ['ox26.trip', 'ox26.rit', 'ox26.sr', 'ox26.wx'];
 const $ = (s, r = document) => r.querySelector(s);
@@ -1582,6 +1593,31 @@ function migratePack() {
     saveList('pack', saved.map(packNorm).concat(structuredClone(PACK_DEFAULT.filter(p => PACK_NEW_IDS.includes(p.id) && !have.has(p.id)))));
   }
   store.set(K.packVer, 2);
+}
+/* 2026-12-01 日本退稅：手機上已存的行程／待辦／會話只補新項目，一次性 */
+function migrateTax() {
+  if (store.get(K.taxVer, 0) >= 1) return;
+  for (const name of ['todo', 'phrase']) {
+    const saved = store.get(LIST_KEY + name, null);
+    if (!Array.isArray(saved)) continue;
+    const have = new Set(saved.map(x => x.id));
+    const add = LIST_DEFAULTS[name]().filter(x => !have.has(x.id) &&
+      (name === 'todo' ? x.id.startsWith('t-tax-') : x.cat === '購物' && /免税の手続き|返金|手数料/.test(x.ja)));
+    saveList(name, saved.concat(structuredClone(add)));
+  }
+  const st = store.get(K.trip, null);
+  if (st && Array.isArray(st.days) && !st.days.some(d => (d.events || []).some(e => e.id === 'd4e9t'))) {
+    const ev = TRIP_DEFAULT.days.flatMap(d => d.events || []).find(e => e.id === 'd4e9t');
+    const day = st.days.find(d => (d.events || []).some(e => e.id === 'd4e9' || e.id === 'd4e10'));
+    if (ev && day) {
+      let i = day.events.findIndex(e => e.id === 'd4e9') + 1;
+      if (!i) i = day.events.findIndex(e => e.id === 'd4e10');
+      day.events.splice(i, 0, structuredClone(ev));
+      store.set(K.trip, st);
+      trip = st;
+    }
+  }
+  store.set(K.taxVer, 1);
 }
 function saveList(name, arr) { store.set(LIST_KEY + name, arr); }
 const itemTitle = it => it.label || it.name || it.text || it.zh || it.k || '這一項';
@@ -2423,7 +2459,43 @@ const expCat = e => EXP_CATS.includes(e.cat) ? e.cat : '其他';
 const dateLabel = d => `${md(d)}（${wd(d)}）`;
 const expDates = (...extra) => [...new Set([...sortedDays().map(d => d.date), nowAt(9).date, ...extra.filter(Boolean)])].sort();
 
+/* 待退稅（3B）：每筆可勾，回程照人列出清單對收據；欄位 refund */
+const expAmt = e => (e.cur === 'TWD' ? 'NT$' : '¥') + Number(e.amt || 0).toLocaleString();
+function taxCardHtml() {
+  const list = store.get(K.exp, []).filter(e => e.refund);
+  const rows = PAYERS.map(p => {
+    const mine = list.filter(e => (e.payer || '共同') === p);
+    return mine.length ? `<div class="small" style="margin-top:8px;font-weight:700">${esc(p)}（${mine.length}）</div>` +
+      mine.map(e => `<div class="le-row"><span class="grow">${esc(e.name)}<div class="small muted">${dateLabel(e.date)}</div></span><span>${expAmt(e)}</span></div>`).join('') : '';
+  }).join('');
+  return `<div class="card" id="taxCard"><div class="card-title">待退稅 ${list.length} 筆<span class="sp"></span><button type="button" class="btn btn-sm btn-ghost" data-tax="pick">勾選</button></div>
+    ${rows || '<div class="small muted">還沒有勾任何一筆。免稅店買的按「勾選」標起來，回程照清單對收據。</div>'}</div>`;
+}
+function openTaxPick() {
+  const all = store.get(K.exp, []);
+  openSheet('勾選待退稅', `<div class="small muted" style="margin-bottom:8px">AI 匯入的收據會依分類合併，請以紙本收據為準。勾了就自動存。</div>
+    ${all.length ? all.map(e => `<label class="le-row"><input type="checkbox" data-tid="${esc(e.id)}" ${e.refund ? 'checked' : ''}><span class="grow">${esc(e.name)}<div class="small muted">${dateLabel(e.date)}｜${esc(e.payer || '共同')}</div></span><span>${expAmt(e)}</span></label>`).join('') : '<div class="small muted">還沒有任何記帳。</div>'}`, body => {
+    body.onchange = ev => {
+      const id = ev.target.dataset.tid;
+      if (!id) return;
+      const list = store.get(K.exp, []);
+      const x = list.find(y => y.id === id);
+      if (!x) return;
+      if (ev.target.checked) x.refund = true; else delete x.refund;
+      store.set(K.exp, list);
+      renderWallet();
+    };
+  });
+}
 function renderWallet() {
+  renderWalletBase();
+  const v = $('#view-wallet');
+  const anchor = v.querySelector('form')?.closest('.card');
+  if (anchor) anchor.insertAdjacentHTML('afterend', taxCardHtml());
+  else v.insertAdjacentHTML('beforeend', taxCardHtml());
+  v.querySelector('[data-tax=pick]').addEventListener('click', openTaxPick);
+}
+function renderWalletBase() {
   const v = $('#view-wallet');
   const r = getRate();
   const exps = store.get(K.exp, []);
@@ -3304,6 +3376,23 @@ function renderInfo() {
     </div>
     </section>
 
+    <section class="info-sec" id="sec-tax">
+    <div class="sec-title">TAX REFUND 退稅</div>
+    <div class="card">
+      <div class="card-title">回程：KIX T1 4F，託運行李前完成</div>
+      <ol class="small" style="margin:8px 0 0 18px;line-height:1.8">
+        <li>結帳出示護照，先付含稅價，登記退款方式。同一店家同一天未稅滿 ¥5,000。</li>
+        <li>出境時用退稅機刷護照（12 台，B 櫃台與 E–F 櫃台附近），或用 Visit Japan Web 連機場專用 Wi-Fi（A–H 櫃台範圍；官方建議，退稅機可能排隊）。</li>
+        <li>綠燈：完成。紅燈：帶商品到海關檢查區。</li>
+        <li>以一張收據為單位：少一件，整張都不能確認。</li>
+        <li>食品、飲料、化妝品在日本用掉就不能確認；已用掉的向海關櫃台申報，不要刷機台。</li>
+        <li>購買隔天起 90 天內完成。退款方式依店家：銀行、信用卡、App 或出境地領現金。</li>
+      </ol>
+      <div class="small muted" style="margin-top:8px">2026-11-30 查日本觀光廳與大阪稅關；出發前再看一次官網。手續費依各業者。</div>
+      <div class="btn-row"><a class="btn btn-ghost" href="https://www.customs.go.jp/osaka/about/images/kix_tax%20refund_en.pdf" target="_blank" rel="noopener">關西機場官方指南</a><a class="btn btn-ghost" href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">觀光廳說明</a></div>
+    </div>
+    </section>
+
     <section class="info-sec" id="sec-map">
     <div class="sec-title">MAP</div>
     <div class="card">
@@ -3524,6 +3613,40 @@ function openProofFolder() {
 }
 
 /* 預約小視窗：狀態、確認號（可改、可複製）、憑證照片、私人備註，改了就存在手機 */
+/* 飯店再確認信（5B）：姓名、平台、房型自己填，確認號用上面那一格；日期與人數照這趟行程 */
+function hotelMailHtml(loc) {
+  const f = (k, label, ph) => `<label class="field"><span>${label}</span><input data-mf="${k}" value="${esc(loc[k] || '')}" placeholder="${ph}" autocomplete="off"></label>`;
+  return `<div class="field" style="margin-top:14px"><span>✉️ 再確認信（只複製，不會寄出）</span></div>
+    ${f('guest', '訂房人英文姓名', '照訂單填')}${f('via', '訂房平台（直接向飯店訂可空）', '例：Booking.com')}${f('room', '房型（可空）', '照訂單填')}
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-mail="ja">複製日文信</button><button type="button" class="btn btn-ghost" data-mail="en">複製英文信</button></div>`;
+}
+function hotelMailText(lang, d) {
+  const name = d.guest || '【英文姓名】', no = d.conf || '【訂房編號】';
+  const lines = arr => arr.filter(x => x !== null).join('\n');
+  if (lang === 'ja') return lines([
+    `件名：宿泊予約確認のお願い（${name}）`, '', 'ご予約担当者様', '', 'お世話になっております。',
+    d.via ? `${d.via}を通じて、貴館の宿泊予約をいたしました。` : '貴館の宿泊予約をいたしました。',
+    '下記の予約内容に相違がないか、ご確認いただけますでしょうか。', '',
+    `予約番号：${no}`, `宿泊者名：${name}`, 'チェックイン日：2026年12月24日', 'チェックアウト日：2026年12月27日',
+    d.room ? `部屋タイプ：${d.room}` : null, '部屋数：1室', '人数：大人2名', '',
+    'お忙しいところ恐れ入りますが、ご返信のほどよろしくお願いいたします。', '', name]);
+  return lines([
+    `Subject: Reservation Confirmation Request - ${name}`, '', 'Dear Reservations Team,', '',
+    d.via ? `I made a reservation at your hotel through ${d.via}.` : 'I made a reservation at your hotel.',
+    'Could you please confirm that the following details are correct?', '',
+    `Booking number: ${no}`, `Guest name: ${name}`, 'Check-in date: 2026-12-24', 'Check-out date: 2026-12-27',
+    d.room ? `Room type: ${d.room}` : null, 'Number of rooms: 1', 'Adults: 2', '',
+    'Thank you for your help. I look forward to your reply.', '', 'Best regards,', name]);
+}
+function bindHotelMail(body, save) {
+  body.querySelectorAll('[data-mf]').forEach(el => el.oninput = () => save({ [el.dataset.mf]: el.value.trim() }));
+  body.querySelectorAll('[data-mail]').forEach(el => el.onclick = () => {
+    const d = {};
+    body.querySelectorAll('[data-mf]').forEach(i => d[i.dataset.mf] = i.value.trim());
+    d.conf = $('#rdConf', body).value.trim();
+    copyText(hotelMailText(el.dataset.mail, d));
+  });
+}
 function openResDetail(id) {
   const r = getList('res').find(x => x.id === id);
   if (!r) return;
@@ -3537,11 +3660,13 @@ function openResDetail(id) {
     <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
     <label class="field"><span>私人備註（座位、訂位人…）</span><textarea id="rdNote" placeholder="只存在這支手機">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>
     <div class="small muted">🔒 只存在這支手機，改了就自動存。</div>
+    ${id === 'hotel' ? hotelMailHtml(loc) : ''}
     ${r.url || r.phone ? `<div class="btn-row">${r.url ? `<a class="btn btn-ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} 預約頁</a>` : ''}${r.phone ? `<a class="btn btn-ghost" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}</div>` : ''}`, body => {
     const save = patch => { const all = store.get(K.res, {}); all[id] = Object.assign(all[id] || {}, patch); store.set(K.res, all); };
     $('#rdStatus', body).onchange = e => { save({ status: e.target.value }); refreshBehind(); toast('已更新狀態'); };
     $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
     $('#rdNote', body).oninput = e => save({ note: e.target.value });
+    if (id === 'hotel') bindHotelMail(body, save);
     const drawProofs = async () => {
       const arr = await getProofs(id);
       $('#rdProofs', body).innerHTML = arr.map(p => `<button type="button" class="pf-th" data-pid="${esc(p.pid)}"><img src="${imgSrc(p.dataUrl)}" alt="憑證"></button>`).join('') +
@@ -3838,6 +3963,7 @@ function applyDisp() {
    ========================================================= */
 function init() {
   migratePack();
+  migrateTax();
   applyDisp();
   const n = jstTripNow();
   const todayDay = trip.days.find(d => d.date === n.date);
