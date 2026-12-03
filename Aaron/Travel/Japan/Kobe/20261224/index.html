@@ -230,7 +230,10 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .ev-type svg { width: 13px; height: 13px; color: #94A3B8; }
 .ev-type .ok { font-family: var(--sans); letter-spacing: 0; color: #16A34A; }
 .ev-type .wn { font-family: var(--sans); letter-spacing: 0; color: var(--red); }
-.ev-sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ev-sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ev-warn { font-size: 13px; font-weight: 700; color: var(--red); margin-top: 4px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ev-card, .det-card { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-top: 4px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.det-card { font-size: 14.5px; margin-top: 8px; }
 .ev-tools { display: none; gap: 6px; margin-top: 8px; }
 .editing .ev-tools { display: flex; }
 .ev.past .ev-body, .ev.past .ev-time { opacity: .55; }
@@ -603,7 +606,7 @@ html.dark .fullcard .btn-ghost { background: #fff; }
 .det-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 800; color: var(--tc); letter-spacing: .06em; }
 .det-head .tm { font-family: var(--serif); font-size: 17px; color: var(--blue); letter-spacing: 0; }
 .det-title { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.3; margin-top: 6px; color: var(--navy); }
-.det-sub { color: var(--ink-2); margin-top: 4px; font-size: 14.5px; }
+.det-sub { color: var(--ink-2); margin-top: 4px; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .det-rows { margin-top: 12px; background: var(--card); border: 1px solid var(--card-bd); border-radius: 14px; padding: 4px 12px; box-shadow: var(--shadow); }
 .det-rows > div { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; align-items: center; }
 .det-rows > div:first-child { border-top: 0; }
@@ -675,8 +678,8 @@ html.dark .fullcard .btn-ghost { background: #fff; }
    資料（公開）：2026-10-20 神戶新行程
    訂位代號、姓名、座位、電話等私人資料不放這裡，只存在手機（localStorage／IndexedDB）
    ========================================================= */
-const DATA_VER = 3;
-const DATA_LABEL = '神戶新行程 2026-10-20';
+const DATA_VER = 4;
+const DATA_LABEL = '預約資訊更新 2026-12-03';
 const TRIP_START = '2026-12-24';
 const TRIP_END = '2026-12-27';
 
@@ -725,32 +728,31 @@ const HOTEL = {
 const TRIP_DEFAULT = {
   days: [
     {
-      id: 'd1', date: '2026-12-24', loc: 'kobe', theme: 'night', bg: '',
-      city: '台北 → 神戶', title: '出發・抵達神戶',
-      branches: { A: '21:00 船', B: '22:00 船（備案）' },
-      note: '19:30 落地後要在 20:40 前辦好船票手續才趕得上 21:00 船（入境＋行李抓 45–75 分，下機排隊也要算進去），來不及就切到 B 案 22:00 船。\nB 案約 23:00 到飯店（櫃台受理到 23:00）：先打電話跟飯店說可能壓線。\n晚餐不吃仔牛屋了：check-in 後買 7-11 回房間吃、早點休息；Aaron 再去一蘭（營業到翌 4:00）。\n若只能搭 0:00 末班（神戶 0:31 到；沒有 Port Liner，船站也沒有計程車招呼站），一樣先回飯店；一蘭營業到翌 4:00，還來得及。\n航班延誤就到 KIX T1 1F 櫃台改搭下一班（櫃台 6:00–0:15）。風浪大時高速船會停航，冬天通常前一天 14:00 左右公告。',
+      id: "d1", date: "2026-12-24", loc: "kobe", theme: "night", bg: "",
+      city: "台北 → 神戶", title: "出發・抵達神戶",
+      branches: {"A": "21:00 船", "B": "22:00 船（備案）"},
+      note: "【 Bay Shuttle 】風浪大時高速船會停航，冬天通常前一天 14：00 左右公告",
       events: [
-        { id: 'd1e1', time: '08:00', label: '早上', type: 'WORK', title: '上班（北大高中）', sub: '行李今天要帶到學校' },
-        { id: 'd1e2', time: '12:00', label: '中午', icon: 'taxi', type: 'TRANSPORT', title: '機場接送：北大高中 → 桃園機場 T1', sub: '下班直接出發｜約 30 km，中午抓 35–45 分', res: 'transfer' },
-        { id: 'd1e3', time: '13:00', est: true, type: 'FLIGHT', title: '桃園機場 第一航廈 報到', sub: 'AirAsia 櫃台 2（AK 改編後待確認）｜櫃台 14:40 關閉、登機門 15:20 關閉', map: '台灣桃園國際機場 第一航廈' },
-        { id: 'd1e4', time: '15:40', official: true, type: 'FLIGHT', title: 'AirAsia AK 176 起飛', sub: 'TPE T1 15:40 → KIX T1 19:30｜托運 20kg＋手提 7kg（每人）', res: 'flight-out', desc: '這條航線 10/25 起由 AirAsia X（D7）改成 AirAsia（AK），時間不變。出發前在 App 再確認一次。' },
-        { id: 'd1e5', time: '19:30', official: true, type: 'FLIGHT', title: '關西機場 T1 落地', sub: '入境＋提領行李（抓 45–75 分）', map: '関西国際空港 第1ターミナル' },
-        { id: 'd1a1', time: '20:30', branch: 'A', est: true, icon: 'boat', type: 'TRANSPORT', title: '買高速船票（20:40 前辦好）', sub: 'T1 1F A 出入口旁櫃台（6:00–0:15）｜大人單程 ¥1,880', res: 'boat-in', map: '関西空港 ベイ・シャトル チケットカウンター', desc: '訪日外國人 ¥500 優惠已在 2026/6/30 停售，一律 ¥1,880。\n「ポートライナーセット券」同價，多送一趟 Port Liner 三宮⇔神戸空港。\n至少開船前 20 分辦好手續；現場票看空位，網路預約者優先。', warn: '現場買要看空位；平安夜可考慮先網路預約' },
-        { id: 'd1a2', time: '20:50', branch: 'A', est: true, icon: 'boat', type: 'TRANSPORT', title: '12 番のりば 接駁巴士 → 船站', sub: '免費，約 6–7 分｜船站不能步行或搭計程車前往' },
-        { id: 'd1a3', time: '21:00', end: '21:31', branch: 'A', icon: 'boat', type: 'TRANSPORT', title: '神戸-関空ベイ・シャトル → 神戸空港', sub: '約 31 分｜現行時刻表，12 月前再確認', url: 'https://www.kobe-access.jp/', map: '神戸空港 海上アクセスターミナル' },
-        { id: 'd1a4', time: '21:35', branch: 'A', est: true, icon: 'taxi', type: 'TRANSPORT', title: '計程車 → 飯店', sub: '約 20 分｜約 ¥3,000–4,000（預估）', map: '神戸空港 タクシー乗り場', warn: '船站沒有計程車招呼站：走 5–6 分或搭免費接駁到機場航廈 1F 搭車', desc: '深夜計程車可能少：先預約計程車（例：神戸MK）或請飯店安排；叫車 App 在船站常被拒載。' },
-        { id: 'd1a5', time: '22:00', branch: 'A', est: true, type: 'LODGING', title: '飯店 check-in', sub: '櫃台受理到 23:00', phone: HOTEL.phone, addr: HOTEL.addr, map: HOTEL.map, url: HOTEL.url, res: 'hotel' },
-        { id: 'd1a6', time: '22:15', branch: 'A', est: true, type: 'FOOD', title: '7-Eleven 買晚餐', sub: '買回房間吃、早點休息｜離飯店最近的店，點地圖找', map: 'セブン-イレブン メリケンパーク 付近', desc: '最近的 7-11 在哪裡還沒確認：按 Google Maps 會搜飯店附近的 7-11。\n也可以請計程車在來飯店的路上先停 7-11。' },
-        { id: 'd1a7', time: '22:45', branch: 'A', est: true, type: 'RAMEN', title: '一蘭 三宮店（Aaron 儀式）', sub: 'Yvonne 在飯店休息｜飯店搭計程車約 10 分', hours: '10:00–翌 4:00（L.O. 3:45）', addr: '神戸市中央区北長狭通1-9-9 第1岸ビル 1F・B1', url: 'https://en.ichiran.com/shop/kinki/sannomiya/', map: '一蘭 三宮店', desc: '神戶沒有 24 小時的一蘭。平安夜可能人多，官網說客滿時 L.O. 前也可能不能入店。' },
-        { id: 'd1a8', time: '23:45', branch: 'A', est: true, icon: 'taxi', type: 'TRANSPORT', title: '回飯店', sub: '計程車約 10 分（走路約 25 分）', map: HOTEL.map },
-        { id: 'd1b1', time: '21:30', branch: 'B', est: true, icon: 'boat', type: 'TRANSPORT', title: '買高速船票（21:40 前辦好）', sub: 'T1 1F A 出入口旁櫃台（6:00–0:15）｜大人單程 ¥1,880', res: 'boat-in', map: '関西空港 ベイ・シャトル チケットカウンター', desc: '至少開船前 20 分辦好手續；現場票看空位，網路預約者優先。之後只剩 0:00 末班。' },
-        { id: 'd1b2', time: '21:50', branch: 'B', est: true, icon: 'boat', type: 'TRANSPORT', title: '12 番のりば 接駁巴士 → 船站', sub: '免費，約 6–7 分' },
-        { id: 'd1b3', time: '22:00', end: '22:31', branch: 'B', icon: 'boat', type: 'TRANSPORT', title: '神戸-関空ベイ・シャトル → 神戸空港', sub: '約 31 分｜現行時刻表，12 月前再確認｜之後只剩 0:00 末班', url: 'https://www.kobe-access.jp/', map: '神戸空港 海上アクセスターミナル' },
-        { id: 'd1b4', time: '22:40', branch: 'B', est: true, icon: 'taxi', type: 'TRANSPORT', title: '計程車 → 飯店', sub: '約 20 分｜約 ¥3,600–4,800（預估，22:00 後夜間加成）', map: '神戸空港 タクシー乗り場', warn: '船站沒有計程車招呼站：走 5–6 分或搭免費接駁到機場航廈 1F 搭車', desc: '深夜計程車可能少：先預約計程車（例：神戸MK）或請飯店安排；叫車 App 在船站常被拒載。' },
-        { id: 'd1b5', time: '23:00', branch: 'B', est: true, type: 'LODGING', title: '飯店 check-in（壓線）', sub: '櫃台受理到 23:00：先打電話說可能壓線', phone: HOTEL.phone, addr: HOTEL.addr, map: HOTEL.map, url: HOTEL.url, res: 'hotel' },
-        { id: 'd1b6', time: '23:15', branch: 'B', est: true, type: 'FOOD', title: '7-Eleven 買晚餐', sub: '買回房間吃、早點休息｜離飯店最近的店，點地圖找', map: 'セブン-イレブン メリケンパーク 付近', desc: '最近的 7-11 在哪裡還沒確認：按 Google Maps 會搜飯店附近的 7-11。\n也可以請計程車在來飯店的路上先停 7-11。' },
-        { id: 'd1b7', time: '23:45', branch: 'B', est: true, type: 'RAMEN', title: '一蘭 三宮店（Aaron 儀式）', sub: 'Yvonne 在飯店休息｜飯店搭計程車約 10 分', hours: '10:00–翌 4:00（L.O. 3:45）', addr: '神戸市中央区北長狭通1-9-9 第1岸ビル 1F・B1', url: 'https://en.ichiran.com/shop/kinki/sannomiya/', map: '一蘭 三宮店' },
-        { id: 'd1b8', time: '00:45', branch: 'B', est: true, icon: 'taxi', type: 'TRANSPORT', title: '回飯店', sub: '計程車約 10 分', map: HOTEL.map }
+        {"id": "d1e1", "time": "08:00", "label": "早上", "type": "WORK", "title": "【 BDSH 】上班", "end": "12:00", "sub": "攜帶行李箱 ✖️ 2"},
+        {"id": "d1e2", "time": "12:30", "icon": "taxi", "type": "TRANSPORT", "title": "【 送機 】BDSH → 桃園機場 T1 二號櫃台", "sub": "路程約 30 km｜預計時間 35 – 45 分", "res": "transfer", "warn": "關櫃時間 14：40", "map": "台灣桃園國際機場 第一航廈"},
+        {"id": "d1e4", "time": "15:40", "official": true, "type": "FLIGHT", "title": "【 AirAsia 】AK 176", "sub": "TPE (T1) 15：40 → KIX (T1) 19：30｜托運 20 kg ＋ 手提 7 kg ( 每人 )", "res": "flight-out", "warn": "登機門關閉時間 15：20"},
+        {"id": "d1a1", "time": "19:30", "branch": "A", "icon": "boat", "type": "TRANSPORT", "title": "【 關西機場 】Bay Shuttle ( T1 )", "sub": "T1 1F 出入口 ( A )", "res": "boat-in", "map": "関西空港 ベイ・シャトル チケットカウンター", "desc": "入境＋提領行李 ( 抓 45 – 75 分 )\n「ポートライナーセット券」同價，多送一趟 Port Liner 三宮⇔神戸空港。\n至少開船前 20 分辦好手續；現場票看空位，網路預約者優先。", "warn": "20：40 前需趕到乘船處"},
+        {"id": "d1a2", "time": "20:40", "branch": "A", "est": true, "icon": "boat", "type": "TRANSPORT", "title": "12 番のりば 接駁巴士 → 船站", "sub": "免費，約 6–7 分｜船站不能步行或搭計程車前往"},
+        {"id": "d1a3", "time": "21:00", "end": "21:31", "branch": "A", "icon": "boat", "type": "TRANSPORT", "title": "神戸-関空ベイ・シャトル → 神戸空港", "sub": "約 31 分｜現行時刻表，12 月前再確認", "url": "https://www.kobe-access.jp/", "map": "神戸空港 海上アクセスターミナル"},
+        {"id": "d1a4", "time": "21:35", "branch": "A", "est": true, "icon": "taxi", "type": "TRANSPORT", "title": "計程車 → 飯店", "sub": "約 20 分｜約 ¥3,000–4,000（預估）", "map": "神戸空港 タクシー乗り場", "warn": "船站沒有計程車招呼站：走 5–6 分或搭免費接駁到機場航廈 1F 搭車", "desc": "深夜計程車可能少：先預約計程車（例：神戸MK）或請飯店安排；叫車 App 在船站常被拒載。"},
+        {"id": "d1a5", "time": "22:00", "branch": "A", "est": true, "type": "LODGING", "title": "飯店 check-in", "sub": "櫃台受理到 23:00", "phone": "078-325-8111", "addr": "〒650-0042 兵庫県神戸市中央区波止場町5-6", "map": "神戸メリケンパークオリエンタルホテル", "url": "https://www.kobe-orientalhotel.co.jp/", "res": "hotel"},
+        {"id": "d1a6", "time": "22:15", "branch": "A", "est": true, "type": "FOOD", "title": "7-Eleven 買晚餐", "sub": "買回房間吃、早點休息｜離飯店最近的店，點地圖找", "map": "セブン-イレブン メリケンパーク 付近", "desc": "最近的 7-11 在哪裡還沒確認：按 Google Maps 會搜飯店附近的 7-11。\n也可以請計程車在來飯店的路上先停 7-11。"},
+        {"id": "d1a7", "time": "22:45", "branch": "A", "est": true, "type": "RAMEN", "title": "一蘭 三宮店（Aaron 儀式）", "sub": "Yvonne 在飯店休息｜飯店搭計程車約 10 分", "hours": "10:00–翌 4:00（L.O. 3:45）", "addr": "神戸市中央区北長狭通1-9-9 第1岸ビル 1F・B1", "url": "https://en.ichiran.com/shop/kinki/sannomiya/", "map": "一蘭 三宮店", "desc": "神戶沒有 24 小時的一蘭。平安夜可能人多，官網說客滿時 L.O. 前也可能不能入店。"},
+        {"id": "d1a8", "time": "23:45", "branch": "A", "est": true, "icon": "taxi", "type": "TRANSPORT", "title": "回飯店", "sub": "計程車約 10 分（走路約 25 分）", "map": "神戸メリケンパークオリエンタルホテル"},
+        {"id": "d1b1", "time": "21:30", "branch": "B", "est": true, "icon": "boat", "type": "TRANSPORT", "title": "到櫃台改搭 22:00 船（21:40 前辦好）", "sub": "T1 1F A 出入口旁櫃台（6:00–0:15）｜已訂的是 21:00 No.214，能否改班到櫃台問（規定未確認）", "res": "boat-in", "map": "関西空港 ベイ・シャトル チケットカウンター", "desc": "至少開船前 20 分辦好手續；現場票看空位，網路預約者優先。之後只剩 0:00 末班。"},
+        {"id": "d1b2", "time": "21:50", "branch": "B", "est": true, "icon": "boat", "type": "TRANSPORT", "title": "12 番のりば 接駁巴士 → 船站", "sub": "免費，約 6–7 分"},
+        {"id": "d1b3", "time": "22:00", "end": "22:31", "branch": "B", "icon": "boat", "type": "TRANSPORT", "title": "神戸-関空ベイ・シャトル → 神戸空港", "sub": "約 31 分｜現行時刻表，12 月前再確認｜之後只剩 0:00 末班", "url": "https://www.kobe-access.jp/", "map": "神戸空港 海上アクセスターミナル"},
+        {"id": "d1b4", "time": "22:40", "branch": "B", "est": true, "icon": "taxi", "type": "TRANSPORT", "title": "計程車 → 飯店", "sub": "約 20 分｜約 ¥3,600–4,800（預估，22:00 後夜間加成）", "map": "神戸空港 タクシー乗り場", "warn": "船站沒有計程車招呼站：走 5–6 分或搭免費接駁到機場航廈 1F 搭車", "desc": "深夜計程車可能少：先預約計程車（例：神戸MK）或請飯店安排；叫車 App 在船站常被拒載。"},
+        {"id": "d1b5", "time": "23:00", "branch": "B", "est": true, "type": "LODGING", "title": "飯店 check-in（壓線）", "sub": "櫃台受理到 23:00：先打電話說可能壓線", "phone": "078-325-8111", "addr": "〒650-0042 兵庫県神戸市中央区波止場町5-6", "map": "神戸メリケンパークオリエンタルホテル", "url": "https://www.kobe-orientalhotel.co.jp/", "res": "hotel"},
+        {"id": "d1b6", "time": "23:15", "branch": "B", "est": true, "type": "FOOD", "title": "7-Eleven 買晚餐", "sub": "買回房間吃、早點休息｜離飯店最近的店，點地圖找", "map": "セブン-イレブン メリケンパーク 付近", "desc": "最近的 7-11 在哪裡還沒確認：按 Google Maps 會搜飯店附近的 7-11。\n也可以請計程車在來飯店的路上先停 7-11。"},
+        {"id": "d1b7", "time": "23:45", "branch": "B", "est": true, "type": "RAMEN", "title": "一蘭 三宮店（Aaron 儀式）", "sub": "Yvonne 在飯店休息｜飯店搭計程車約 10 分", "hours": "10:00–翌 4:00（L.O. 3:45）", "addr": "神戸市中央区北長狭通1-9-9 第1岸ビル 1F・B1", "url": "https://en.ichiran.com/shop/kinki/sannomiya/", "map": "一蘭 三宮店"},
+        {"id": "d1b8", "time": "00:45", "branch": "B", "est": true, "icon": "taxi", "type": "TRANSPORT", "title": "回飯店", "sub": "計程車約 10 分", "map": "神戸メリケンパークオリエンタルホテル"},
+        {"id": "emx75q7yyyeih", "time": "14:00", "type": "FOOD", "title": "【 午餐 】滬品。牛肉麵", "sub": "第三航廈。北廊廳 x D15R 登機口", "map": "滬品湯包/牛肉麵"}
       ]
     },
     {
@@ -762,8 +764,8 @@ const TRIP_DEFAULT = {
         { id: 'd2e1', time: '08:30', label: '早上', type: 'FOOD', title: '飯店早餐', sub: '3F ALL FLAGS 自助餐｜7:00–11:00（L.O. 10:30）', map: HOTEL.map },
         { id: 'd2e2', time: '10:00', label: '時間未定', icon: 'train', type: 'TRANSPORT', title: '前往 USJ', sub: 'JR 三ノ宮／元町 → 大阪 → 西九条 → ユニバーサルシティ｜約 52 分 ¥660（門到門抓 70–75 分）', map: 'ユニバーサルシティ駅', desc: '比較便宜的走法：阪神 神戸三宮／元町 → 阪神なんば線 → 西九条 → JR ゆめ咲線，約 45 分 ¥500。' },
         { id: 'd2e3', time: '11:30', label: '抵達後', type: 'SIGHT', title: 'USJ 聖誕巡禮', sub: 'ユニバーサル・ホリデー・ワンダーズ（11/13–1/17）｜冬季限定餐點、Greeting', url: 'https://www.usj.co.jp/web/ja/jp/events/christmas-2026/universal-holiday-wonders', map: 'ユニバーサル・スタジオ・ジャパン', res: 'usj', desc: '工具 → USJ 聖誕 有完整亮點清單與演出場次備忘。' },
-        { id: 'd2e4', time: '17:30', label: '傍晚', type: 'SIGHT', title: '夜間秀：ライト・アップ・ザ・ナイト', sub: 'グラマシーパーク（紐約區）｜聖誕歌、舞蹈、雪、煙火｜2025 年約 17:30、19:30 兩場', url: 'https://www.usj.co.jp/web/ja/jp/events/christmas-2026/universal-holiday-wonders/light-up-the-night', warn: '2026 場次未公布 → 公布後填進「工具 → USJ 聖誕」', rainNote: '下雨時戶外表演可能中止或縮短，以 USJ 官方 App 公告為準。', desc: '同區還有「ジョイ・オブ・ライツ」（約 10 分，睽違 9 年復活）。\n兩場秀可買「特別鑑賞エリア」¥1,700 起，不用卡位。\n霍格華茲城堡投影「ホグワーツ・マジカル・ナイト〜ウインター・マジック〜」也在晚上。' },
-        { id: 'd2e5', time: '18:30', est: true, type: 'FOOD', title: 'USJ 晚餐', sub: '候選：Parkside Grill（緊鄰夜間秀場地）、Finnegan\'s、Lombard\'s Landing、Studio Stars（聖誕餐盤）', res: 'usj-dinner', warn: '點餐注意玉ねぎ／タロイモ', desc: '「レストラン優先案內」預計入園日前 1 個月 11:00 開放（12/25 → 11/25 11:00），屬非官方資訊，以官方 App 為準。' },
+        { id: 'd2e4', time: '19:30', booked: true, type: 'SIGHT', title: '夜間秀：ライト・アップ・ザ・ナイト', sub: 'グラマシーパーク（紐約區）｜特別觀賞區域已購 2 人（Light Up the Night／Joy of Lights）', url: 'https://www.usj.co.jp/web/ja/jp/events/christmas-2026/universal-holiday-wonders/light-up-the-night', res: 'usj-show', warn: '19:00～19:30 之間到特別觀賞區域入口出示 QR code', rainNote: '下雨時戶外表演可能中止或縮短，以 USJ 官方 App 公告為準。', desc: '同區還有「ジョイ・オブ・ライツ」（約 10 分，睽違 9 年復活）。\n霍格華茲城堡投影「ホグワーツ・マジカル・ナイト〜ウインター・マジック〜」也在晚上。' },
+        { id: 'd2e5', time: '17:30', booked: true, type: 'FOOD', title: '彩道餐廳 SAIDO（USJ 晚餐）', sub: '紐約區｜已預約 2 人｜每位附贈 1 杯飲料', res: 'usj-dinner', warn: '點餐注意玉ねぎ／タロイモ', map: 'SAIDO ユニバーサル・スタジオ・ジャパン' },
         { id: 'd2e6', time: '20:30', est: true, icon: 'train', type: 'TRANSPORT', title: '離開 USJ → 神戶', sub: '約 70–75 分到飯店' },
         { id: 'd2e7', time: '21:45', est: true, type: 'LODGING', title: '回飯店' },
         { id: 'd2e8', time: '22:15', est: true, type: 'RAMEN', title: '第一旭 三宮本店（Aaron 儀式）', sub: 'JR・阪急高架下｜計程車約 10 分', phone: '078-251-9346', hours: '平日・週六 10:00–翌 2:00（9/4 起有調整，待確認）', addr: '神戸市中央区琴ノ緒町4丁目1-394', url: 'https://www.asahi-foods.co.jp/shop.html', map: '神戸ラーメン第一旭 三宮本店', warn: '9/4 起營業時間有變更，出發前再確認', desc: '2023/12 搬到現址，有些網站還寫舊地址（旭通5-15-2）。客滿可去同系列 三宮西店。' }
@@ -795,20 +797,20 @@ const TRIP_DEFAULT = {
       id: 'd4', date: '2026-12-27', loc: 'kobe', theme: 'motomachi', bg: '',
       city: '神戶・三宮／元町', title: '元町散步・回台灣',
       branches: null,
-      note: '一蘭三宮店 4:00–10:00 不營業，所以改成退房後 10:00 開店就吃；也可以改到 12/26 深夜吃（營業到翌 4:00）。\n飯店 11:00 退房；寄放行李要在入住時跟櫃台確認。\n機場留 4 小時＝搭 15:30 船（KIX T1 約 16:10 到），15:10 前要辦好手續，所以最晚 14:05 回到飯店。17:00 船（T1 約 17:40）只剩約 3 小時 15 分；18:00 是最後安全班次（櫃台 19:55 關）。\n時間不夠時先砍旧居留地・南京町散步，再縮短 LIMA COFFEE；船班不動。\n12/26 14:00 後查 kobe-access.jp：今天的船是否停航；低氣壓停航有替代巴士（約 90 分，要在櫃台買），颱風則無。\n旧居留地・南京町的聖誕燈飾通常到 12/25，今天以洋房街景為主。',
+      note: '一蘭三宮店 4:00–10:00 不營業，所以改成退房後 10:00 開店就吃；也可以改到 12/26 深夜吃（營業到翌 4:00）。\n飯店 11:00 退房；寄放行李要在入住時跟櫃台確認。\n高速船已訂 17:00（No.111，KIX T1 約 17:40），16:40 前要辦好手續，所以最晚 15:35 回到飯店。到機場後離起飛約 3 小時 15 分；18:00 是最後安全班次（櫃台 19:55 關）。\n時間不夠時先砍旧居留地・南京町散步，再縮短 LIMA COFFEE；船班不動。\n12/26 14:00 後查 kobe-access.jp：今天的船是否停航；低氣壓停航有替代巴士（約 90 分，要在櫃台買），颱風則無。\n旧居留地・南京町的聖誕燈飾通常到 12/25，今天以洋房街景為主。',
       events: [
         { id: 'd4e1', time: '08:00', est: true, type: 'FOOD', title: '飯店早餐', sub: '3F ALL FLAGS｜L.O. 10:30', map: HOTEL.map },
         { id: 'd4e2', time: '09:30', est: true, type: 'LODGING', title: '退房＋寄放行李', sub: '退房 11:00 前｜寄放行李待確認', map: HOTEL.map, res: 'hotel' },
         { id: 'd4e3', time: '10:00', type: 'RAMEN', title: '一蘭 三宮店（Aaron 儀式）', sub: '10:00 開店｜建議：Yvonne 可先去広重排隊，或兩人逛三宮後再一起排', hours: '10:00–翌 4:00（L.O. 3:45）', addr: '神戸市中央区北長狭通1-9-9 第1岸ビル 1F・B1', url: 'https://en.ichiran.com/shop/kinki/sannomiya/', map: '一蘭 三宮店' },
         { id: 'd4e3b', time: '10:30', est: true, type: 'SHOP', title: '神戶三宮輕逛', sub: '三宮センター街一帶｜排広重時可以輪流逛', map: '三宮センター街' },
-        { id: 'd4e4', time: '11:00', est: true, type: 'FOOD', title: '神戸牛丼 広重（午餐）', sub: '11:00 開店｜吧台約 10 席', phone: '078-222-6611', hours: '週日 11:00–15:00（賣完即止）・週三休', addr: '神戸市中央区中山手通1-22-21 前川ビル 1F', map: '神戸牛丼 広重', warn: '常排 1.5–3 小時、賣完就關，開店前就要排；12:15 還沒入座就放棄（改便利店或別家），才趕得上 15:30 船', desc: '只賣神戶牛丼（並・大＋溫泉蛋等），價格各文章差很多，以現場為準。' },
+        { id: 'd4e4', time: '11:00', est: true, type: 'FOOD', title: '神戸牛丼 広重（午餐）', sub: '11:00 開店｜吧台約 10 席', phone: '078-222-6611', hours: '週日 11:00–15:00（賣完即止）・週三休', addr: '神戸市中央区中山手通1-22-21 前川ビル 1F', map: '神戸牛丼 広重', warn: '常排 1.5–3 小時、賣完就關，開店前就要排；12:15 還沒入座就放棄（改便利店或別家），才不耽誤下午散步和咖啡', desc: '只賣神戶牛丼（並・大＋溫泉蛋等），價格各文章差很多，以現場為準。' },
         { id: 'd4e5', time: '12:20', type: 'SIGHT', title: '旧居留地・南京町 聖誕洋房散步', sub: '只走看拍照、不吃｜約 1.2 km、45–60 分', map: '旧居留地 十五番館', desc: '建議路線：三宮センター街 → 神戸市立博物館 → 旧居留地十五番館 → 仲町通・明石町筋（煤氣燈、石造建築）→ 大丸神戸店迴廊 → 南京町 長安門 → 南京町広場 → 西安門 → 元町。\n週日中午南京町很擠，從長安門到広場快速穿過即可。\n時間不夠就先砍這段。',
           rain: { type: 'SHOP', title: '大丸神戸店＋元町商店街（雨備）', sub: '有拱廊、不淋雨｜南京町只穿過｜約 45 分', hours: '大丸 10:00–20:00（待確認）', addr: '神戸市中央区明石町40', map: '大丸神戸店', desc: '建議路線：大丸神戸店（1F 迴廊、聖誕裝飾）→ 南京町 長安門快速穿過 → 元町商店街（有屋頂）往西走 → 再去 LIMA COFFEE（栄町通）。\n時間不夠就先砍這段。' } },
         { id: 'd4e6', time: '13:15', end: '13:55', est: true, type: 'CAFE', title: 'LIMA COFFEE 神戸本店（下午茶）', sub: 'みなと元町駅 2 分｜17 席', phone: '078-335-6308', hours: '9:00–18:00・週三休（2023 資料，待確認）', addr: '神戸市中央区栄町通3-2-6 1F', map: 'LIMA COFFEE 神戸本店', warn: '2026 年中曾暫停營業（7/1 重開），出發前看 IG（limacoffee）或打電話確認', desc: '備選：にしむら珈琲店 元町店（元町通2-6-3，9:00–22:00，92 席）；イスズベーカリー 元町店（元町通1-11-18，只能外帶）。\n筆記寫的「イスズベーカリー元町本店」不存在：元町的是元町店，本店在三宮側。\n有網站還寫 LIMA 舊地址（元町通3-8-1），以栄町通為準。' },
-        { id: 'd4e7', time: '14:05', est: true, type: 'LODGING', title: '回飯店取行李', sub: '從 LIMA COFFEE 走路約 10 分｜最晚 14:05', map: HOTEL.map },
-        { id: 'd4e8', time: '14:20', est: true, icon: 'taxi', type: 'TRANSPORT', title: '計程車 → 神戸空港', sub: '約 20 分｜15:10 前要辦好手續｜跟司機說「海上アクセスターミナル（ベイ・シャトル乗り場）」', map: '神戸空港 海上アクセスターミナル', warn: '錯過 15:30 船：下一班 17:00（T1 約 17:40），只剩約 3 小時 15 分' },
-        { id: 'd4e9', time: '15:30', end: '16:01', icon: 'boat', type: 'TRANSPORT', title: '高速船 神戸空港 → 關西機場', sub: '¥1,880｜接駁巴士到 T1 約 16:10｜現行時刻表，12 月前再確認｜備案 17:00、18:00', url: 'https://www.kobe-access.jp/', res: 'boat-out' },
-        { id: 'd4e9t', time: '16:15', est: true, type: 'FLIGHT', title: 'KIX T1 4F 退稅確認（託運前）', sub: '退稅機刷護照，或 Visit Japan Web 連機場專用 Wi-Fi｜17:55 櫃台開之前做完', desc: '紅燈：帶商品到海關檢查區。\n同一張收據的東西要全部出示，少一件整張都不能確認。\n食品、飲料、化妝品在日本用掉的就不能確認；已用掉的不要刷機台，向海關櫃台申報。', warn: '一定要在託運行李之前完成', map: '関西国際空港 第1ターミナル' },
+        { id: 'd4e7', time: '15:35', est: true, type: 'LODGING', title: '回飯店取行李', sub: '從 LIMA COFFEE 走路約 10 分｜最晚 15:35', map: HOTEL.map },
+        { id: 'd4e8', time: '15:50', est: true, icon: 'taxi', type: 'TRANSPORT', title: '計程車 → 神戸空港', sub: '約 20 分｜16:40 前要辦好手續｜跟司機說「海上アクセスターミナル（ベイ・シャトル乗り場）」', map: '神戸空港 海上アクセスターミナル', warn: '錯過 17:00 船：下一班 18:00 是最後安全班次（櫃台 19:55 關）' },
+        { id: 'd4e9', time: '17:00', end: '17:31', booked: true, icon: 'boat', type: 'TRANSPORT', title: '高速船 神戸空港 → 關西機場', sub: 'No.111 已訂｜接駁巴士到 T1 約 17:40', url: 'https://www.kobe-access.jp/', res: 'boat-out', warn: '16:40 前辦好手續（開船前 20 分）' },
+        { id: 'd4e9t', time: '17:45', est: true, type: 'FLIGHT', title: 'KIX T1 4F 退稅確認（託運前）', sub: '退稅機刷護照，或 Visit Japan Web 連機場專用 Wi-Fi｜到 T1 後先做，再去 AirAsia 櫃台', desc: '紅燈：帶商品到海關檢查區。\n同一張收據的東西要全部出示，少一件整張都不能確認。\n食品、飲料、化妝品在日本用掉的就不能確認；已用掉的不要刷機台，向海關櫃台申報。', warn: '一定要在託運行李之前完成', map: '関西国際空港 第1ターミナル' },
         { id: 'd4e10', time: '17:55', est: true, type: 'FLIGHT', title: 'AirAsia 櫃台開放報到', sub: 'KIX T1 4F 國際線｜櫃台 19:55 關閉、登機門 20:35 關閉', map: '関西国際空港 第1ターミナル' },
         { id: 'd4e11', time: '20:55', official: true, type: 'FLIGHT', title: 'AirAsia AK 177 起飛', sub: 'KIX T1 20:55 → TPE T1 23:15｜托運 40kg＋手提 7kg（每人，可以多買）', res: 'flight-back' }
       ]
@@ -844,16 +846,20 @@ const LIGHTS = [
 
 /* 預約清單（公開資訊）；狀態、確認號、私人備註存在手機 */
 const RESERVATIONS = [
-  { id: 'transfer', icon: 'taxi', name: '機場接送（北大高中 → 桃園 T1）', when: '12/24（四）中午', status: '待查', how: '下班直接出發；行李當天帶到學校' },
+  { id: 'transfer', icon: 'taxi', name: '送機（BDSH → 桃園 T1）', when: '12/24（四）12:30', status: '已訂', how: 'KKday｜行李當天帶到學校' },
   { id: 'flight-out', icon: 'flight', name: '去程 AirAsia AK 176', when: '12/24（四）TPE T1 15:40 → KIX T1 19:30', status: '已購', how: '托運 20kg＋手提 7kg（每人）', url: 'https://www.airasia.com/' },
-  { id: 'boat-in', icon: 'boat', name: '高速船 KIX → 神戸空港', when: '12/24（四）21:00（B 案 22:00）', status: '現場買', how: '¥1,880／人；網路預約 90 天前開放、1 小時前截止；現場票看空位', url: 'https://www.kobe-access.jp/' },
-  { id: 'hotel', icon: 'hotel', name: '神戸メリケンパークオリエンタルホテル', when: '12/24–12/27 3 晚｜標準雙人房・西景｜含早餐', status: '已訂', how: '到店付款｜12/22 前免費取消', phone: HOTEL.phone, url: HOTEL.url },
-  { id: 'usj', icon: 'ticket', name: 'USJ 1 デイ・スタジオ・パス ×2', when: '12/25（五）', status: '待查', how: '日別變動價，越早買越便宜', url: 'https://store.usj.co.jp/ja/jp/c/ticket' },
-  { id: 'usj-dinner', icon: 'food', name: 'USJ 晚餐（レストラン優先案內）', when: '12/25（五）', status: '待查', how: '預計 11/25 11:00 開放（非官方資訊），以官方 App 為準' },
+  { id: 'boat-in', icon: 'boat', name: '高速船 KIX → 神戸空港', when: '12/24（四）21:00 No.214', status: '已購', how: '2 張｜開船前 20 分辦好手續', url: 'https://www.kobe-access.jp/' },
+  { id: 'hotel', icon: 'hotel', name: '神戸メリケンパークオリエンタルホテル', when: '12/24–12/27 3 晚｜標準雙人房・西景｜含早餐', status: '已訂', how: 'e路東瀛｜到店付款｜12/22 前免費取消', phone: HOTEL.phone, url: HOTEL.url },
+  { id: 'usj', icon: 'ticket', name: 'USJ 1 デイ・スタジオ・パス ×2', when: '12/25（五）', status: '已購', how: '入園 QR 在憑證', url: 'https://store.usj.co.jp/ja/jp/c/ticket' },
+  { id: 'usj-dinner', icon: 'food', name: 'USJ 晚餐：彩道餐廳 SAIDO（紐約區）', when: '12/25（五）17:30｜2 人', status: '已訂', how: 'KLook｜每位附贈 1 杯飲料' },
+  { id: 'usj-show', icon: 'ticket', name: '夜間秀特別觀賞區（Light Up the Night／Joy of Lights）', when: '12/25（五）19:30｜2 人', status: '已購', how: 'KLook｜開演前 30 分起到格拉梅西公園入口出示 QR' },
   { id: 'pancake', icon: 'cafe', name: '幸せのパンケーキ 神戸店', when: '12/26（六）14:00', status: '未訂', how: 'ヒトサラ或電話（週末是否接受預約未確認）', phone: '078-392-8888', url: 'https://hitosara.com/0011100316/' },
-  { id: 'ishidaya', icon: 'food', name: '焼肉しゃぶしゃぶ 石田屋。北野坂店', when: '12/26（六）18:00–（120 分制）', status: '已訂', how: '樂天ぐるなび｜只訂位，當天點餐結帳｜變更直接聯絡店家', phone: '050-5484-3236', url: 'https://r.gnavi.co.jp/c192807/' },
-  { id: 'boat-out', icon: 'boat', name: '高速船 神戸空港 → KIX', when: '12/27（日）15:30（備案 17:00、18:00）', status: '待查', how: '¥1,880／人；購票方式未定，建議網路預約保住 15:30 班（4 小時緩衝）；開船前 20 分辦好手續', url: 'https://www.kobe-access.jp/' },
-  { id: 'flight-back', icon: 'flight', name: '回程 AirAsia AK 177', when: '12/27（日）KIX T1 20:55 → TPE T1 23:15', status: '已購', how: '托運 40kg＋手提 7kg（每人）', url: 'https://www.airasia.com/' }
+  { id: 'ishidaya', icon: 'food', name: '焼肉しゃぶしゃぶ 石田屋。北野坂店', when: '12/26（六）18:00–（120 分制）｜2 位', status: '已訂', how: '樂天ぐるなび｜只訂位，當天點餐結帳｜服務費 ¥330', phone: '050-5484-3236', url: 'https://r.gnavi.co.jp/c192807/' },
+  { id: 'boat-out', icon: 'boat', name: '高速船 神戸空港 → KIX', when: '12/27（日）17:00 No.111', status: '已購', how: '2 張｜開船前 20 分辦好手續', url: 'https://www.kobe-access.jp/' },
+  { id: 'flight-back', icon: 'flight', name: '回程 AirAsia AK 177', when: '12/27（日）KIX T1 20:55 → TPE T1 23:15', status: '已購', how: '托運 40kg＋手提 7kg（每人）', url: 'https://www.airasia.com/' },
+  { id: 'pickup', icon: 'taxi', name: '接機（桃園 T1 → 回家）', when: '12/27（日）23:15', status: '已訂', how: 'KKday' },
+  { id: 'insurance', icon: 'ticket', name: '旅遊不便險（新光樂遊卡）', when: '12/24（四）12:00 – 12/28（一）12:00', status: '已購', how: '保單號碼存在手機' },
+  { id: 'esim', icon: 'ticket', name: '網卡 eSIM（Waysim）', when: '出國前 1 週寄到 e-mail', status: '已訂', how: '收到信後先裝好、到日本再開' }
 ];
 const RES_STATUSES = ['未訂', '已訂', '已購', '現場買', '不需預約', '待查'];
 
@@ -864,7 +870,6 @@ const TODOS = [
   { id: 't-usj-dinner', due: '2026-11-25', text: 'USJ 晚餐「優先案內」（預計 11/25 11:00 開放）' },
   { id: 't-usj-view', due: '2026-11-30', text: '考慮買夜間秀「特別鑑賞エリア」¥1,700 起' },
   { id: 't-pancake', due: '2026-11-30', text: '問幸せのパンケーキ 12/26 能否預約（ヒトサラ／電話）' },
-  { id: 't-boat', due: '2026-11-30', text: '網路預約 12/27 15:30 回程高速船（保 4 小時緩衝）；12/24 去程照計畫現場買，或也預約' },
   { id: 't-hotel-call', due: '2026-12-10', text: '打給飯店：12/24 可能 22:00–23:00 才到＋12/27 退房後寄放行李' },
   { id: 't-joy', due: '2026-12-14', text: '想在「ジョイ・オブ・ライツ」投影訊息？抽選投稿 12/14 截止' },
   { id: 't-hours', due: '2026-12-15', text: '再確認第一旭 三宮本店營業時間（9/4 起變更）' },
@@ -1026,7 +1031,7 @@ const TRANSIT = [
   ['KIX → 神戶', '高速船「神戸-関空ベイ・シャトル」約 31 分，大人 ¥1,880（訪日外國人優惠 2026/6/30 已停售）'],
   ['買票', 'KIX T1 1F A 出入口旁櫃台（6:00–0:15）或網路；再到 T1 1F 12 番のりば搭免費接駁巴士（6–7 分）'],
   ['12/24 船班', 'KIX 發：20:00／21:00／22:00／0:00（末班，沒有 23:00）｜現行時刻表，12 月前再確認'],
-  ['12/27 船班', '神戸空港發：14:00／15:30／17:00／18:00（建議 15:30，T1 約 16:10 到）｜現行時刻表，12 月前再確認'],
+  ['12/27 船班', '已訂 17:00（No.111），T1 約 17:40｜備案 18:00｜出發前看 kobe-access.jp 有沒有停航'],
   ['神戸空港 → 飯店', '計程車約 20 分、約 ¥3,000–4,000（預估；22:00 後加成約 2 成）；船站沒有計程車招呼站，走 5–6 分到機場航廈 1F；深夜建議先預約計程車'],
   ['Port Liner', '神戸空港 ⇄ 三宮 約 18 分 ¥340（末班約 23:45，待確認）；「ポートライナーセット券」同船票價含一趟'],
   ['飯店 ⇄ 市區', 'みなと元町駅 8 分｜元町駅 15 分｜三宮 計程車約 10 分、約 ¥1,000｜三宮免費接駁巴士（乘車處待確認）'],
@@ -2087,30 +2092,28 @@ function renderTimelineHtml(day, br) {
   return evs.map((e, i) => {
     const t = TYPES[e.type] || TYPES.SIGHT;
     const cls = nowIdx < 0 ? '' : i < nowIdx ? 'past' : i === nowIdx ? 'now' : '';
-    const pf = e.res ? proofCount(e.res, local) : 0;
+    const pid = proofId(e);
+    const pf = proofCount(pid, local);
+    const card = e.res ? (local[e.res] || {}).card : '';
     const rainTag = e.wasTitle ? '☔ 雨備' : rain && e.rainNote ? '☔ 雨天注意' : '';
     if (!ui.editing && (ui.compact || cls === 'past')) {
       return `<div class="ev one type-${esc(e.type)} ${cls}" role="button" tabindex="0" data-ev="${esc(e.id)}">
         <span class="tm">${esc(e.label || e.time)}</span>${cls === 'past' ? '<span class="ck">✓</span>' : '<span class="dt"></span>'}
-        <span class="tt">${esc(e.title)}</span>${rainTag ? '<span class="fl">☔</span>' : ''}${e.warn && cls !== 'past' ? '<span class="fl wn">⚠</span>' : ''}${pf ? `<span class="pf-tag" data-proof="${esc(e.res)}">🎫 ${pf}</span>` : ''}${cls === 'now' ? '<span class="now-badge">NOW</span>' : ''}<span class="chev">›</span></div>`;
+        <span class="tt">${esc(e.title)}</span>${rainTag ? '<span class="fl">☔</span>' : ''}${e.warn && cls !== 'past' ? '<span class="fl wn">⚠</span>' : ''}${pf ? `<span class="pf-tag" data-proof="${esc(pid)}">🎫 ${pf}</span>` : ''}${cls === 'now' ? '<span class="now-badge">NOW</span>' : ''}<span class="chev">›</span></div>`;
     }
     return `<div class="ev type-${esc(e.type)} ${cls}" role="button" tabindex="0" data-ev="${esc(e.id)}">
       <div class="ev-time">${esc(e.label || e.time)}${e.end ? `<small>–${esc(e.end)}</small>` : ''}${e.est ? '<small>約</small>' : ''}</div>
       <div class="ev-rail"><span class="ev-dot"></span></div>
       <div class="ev-body">
         <div class="ev-title">${esc(e.title)}</div>
-        <div class="ev-type">${ic(e.icon || t.icon)} ${esc(t.en)}${e.booked ? ' <span class="ok">✓ 已訂</span>' : ''}${rainTag ? ` <span class="rain-tag">${rainTag}</span>` : ''}${e.warn ? ` <span class="wn">⚠ ${esc(shortWarn(e.warn))}</span>` : ''}${pf ? ` <span class="pf-tag" data-proof="${esc(e.res)}">🎫 憑證 ${pf}</span>` : ''}${cls === 'now' ? ' <span class="now-badge">NOW</span>' : ''}</div>
+        <div class="ev-type">${ic(e.icon || t.icon)} ${esc(t.en)}${e.booked ? ' <span class="ok">✓ 已訂</span>' : ''}${rainTag ? ` <span class="rain-tag">${rainTag}</span>` : ''}${pf ? ` <span class="pf-tag" data-proof="${esc(pid)}">🎫 憑證 ${pf}</span>` : ''}${cls === 'now' ? ' <span class="now-badge">NOW</span>' : ''}</div>
+        ${e.warn ? `<div class="ev-warn">⚠ ${esc(e.warn)}</div>` : ''}
         ${e.sub ? `<div class="ev-sub">${esc(e.sub)}</div>` : ''}
+        ${card ? `<div class="ev-card">🔒 ${esc(card)}</div>` : ''}
         ${e.wasTitle ? `<div class="ev-was">原：${esc(e.wasTitle)}</div>` : ''}
         <div class="ev-tools"><button class="btn btn-sm btn-ghost" data-act="ev-edit" data-id="${esc(e.id)}">${ic('edit')} 編輯</button><button class="btn btn-sm btn-danger" data-act="ev-del" data-id="${esc(e.id)}">${ic('trash')} 刪除</button></div>
       </div></div>`;
   }).join('');
-}
-
-/* 時間軸上只放注意事項的開頭（8 字內），全文在點開的詳情裡 */
-function shortWarn(w) {
-  const head = String(w).split(/[：:，,；;。→（(｜|]/)[0].trim();
-  return head && head.length <= 8 ? head : '注意';
 }
 
 function refreshNowHighlight() {
@@ -2204,6 +2207,7 @@ async function deleteEvent(day, id) {
   const e = findEvent(day, id);
   if (!e || !(await askConfirm(`刪除「${e.title}」？`, '刪除'))) return false;
   day.events = day.events.filter(x => x.id !== id);
+  if (!e.res) await setProofs('ev:' + id, []);
   saveTrip();
   renderDay(day);
   toast('已刪除');
@@ -2226,7 +2230,8 @@ function openEventDetail(day, id) {
   const raw = findEvent(day, id);
   if (!raw) return;
   const e = viewEv(day, raw);
-  const pf = e.res ? proofCount(e.res) : 0;
+  const pid = proofId(e);
+  const pf = proofCount(pid);
   const t = TYPES[e.type] || TYPES.SIGHT;
   const resLocal = e.res ? (store.get(K.res, {})[e.res] || {}) : {};
   const isFood = ['FOOD', 'CAFE', 'RAMEN'].includes(e.type);
@@ -2242,15 +2247,17 @@ function openEventDetail(day, id) {
       ${e.est ? '<span class="tag tag-est">預估</span>' : ''}${e.official ? '<span class="tag tag-off">官方時刻</span>' : ''}${e.booked ? '<span class="tag tag-off">已訂</span>' : ''}
       ${e.branch && day.branches ? `<span class="tag tag-draft">${esc(e.branch)} 案</span>` : ''}<span>${ic(e.icon || t.icon)} ${esc(t.en)}</span></div>
     <div class="det-title">${esc(e.title)}</div>
-    ${e.sub ? `<div class="det-sub">${esc(e.sub)}</div>` : ''}
-    ${e.wasTitle ? `<div class="det-was">☔ 雨天備案，原本是「${esc(e.wasTitle)}」；切回晴天行程就會換回來。</div>` : ''}
     ${e.warn ? `<div class="warn">⚠️ ${esc(e.warn)}</div>` : ''}
     ${rainOn(day) && e.rainNote ? `<div class="warn">☔ ${esc(e.rainNote)}</div>` : ''}
-    ${pf ? `<button class="btn btn-primary btn-block" data-act="proof" style="margin-top:10px">🎫 出示憑證（${pf} 張）</button>` : ''}
+    ${e.sub ? `<div class="det-sub">${esc(e.sub)}</div>` : ''}
+    ${resLocal.card ? `<div class="det-card">🔒 ${esc(resLocal.card)}</div>` : ''}
+    ${e.wasTitle ? `<div class="det-was">☔ 雨天備案，原本是「${esc(e.wasTitle)}」；切回晴天行程就會換回來。</div>` : ''}
+    ${pf ? `<button class="btn btn-primary btn-block" data-act="proof" style="margin-top:10px">🎫 出示 QR／憑證（${pf} 張）</button>` : ''}
     ${rows.length ? `<div class="det-rows">${rows.join('')}</div>` : ''}
     ${e.desc ? `<div class="det-desc">${esc(e.desc)}</div>` : ''}
     <div class="btn-row">
       ${e.map || e.addr ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : ''}
+      ${safeUrl(e.link) ? `<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">☁️ 雲端 QR</a>` : ''}
       ${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
       ${isFood ? `<button class="btn btn-red" data-act="redline">${ic('block')} 紅線卡</button><button class="btn" data-act="menu">${ic('food')} 菜單翻譯</button>` : ''}
     </div>
@@ -2263,7 +2270,7 @@ function openEventDetail(day, id) {
       if (!a) return;
       if (a.dataset.act === 'redline') openRedLine();
       else if (a.dataset.act === 'menu') openMenuHelper();
-      else if (a.dataset.act === 'proof') showProofs([e.res], e.res);
+      else if (a.dataset.act === 'proof') showProofs([pid], pid);
       else if (a.dataset.act === 'edit') { closeSheet(entry); openEventEditor(day, raw); }
       else if (a.dataset.act === 'del') { if (await deleteEvent(day, e.id)) closeSheet(entry); }
     };
@@ -2273,6 +2280,8 @@ function openEventDetail(day, id) {
 function openEventEditor(day, e) {
   const isNew = !e;
   const v = e || { time: '12:00', type: 'SIGHT', title: '' };
+  const newId = isNew ? uid('e') : e.id;
+  const pfKey = v.res || 'ev:' + newId;
   const brOpts = day.branches ? `<label class="field"><span>方案</span><select name="branch">
       <option value="">兩案都有</option><option value="A" ${v.branch === 'A' ? 'selected' : ''}>只在 A：${esc(day.branches.A)}</option>
       <option value="B" ${v.branch === 'B' ? 'selected' : ''}>只在 B：${esc(day.branches.B)}</option></select></label>` : '';
@@ -2281,7 +2290,8 @@ function openEventEditor(day, e) {
       <label class="field"><span>結束（可空）</span><input type="time" name="end" value="${esc(v.end || '')}"></label></div>
     <label class="field"><span>類型</span><select name="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${k === v.type ? 'selected' : ''}>${t.zh}（${t.en}）</option>`).join('')}</select></label>
     <label class="field"><span>標題</span><input name="title" value="${esc(v.title)}" required></label>
-    <label class="field"><span>副標</span><input name="sub" value="${esc(v.sub || '')}"></label>
+    <label class="field"><span>注意事項（紅字）</span><input name="warn" value="${esc(v.warn || '')}"></label>
+    <label class="field"><span>副標（Shift＋Enter 換行；手機直接按換行）</span><textarea name="sub" rows="3">${esc(v.sub || '')}</textarea></label>
     ${brOpts}
     <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>時間是推算的（標「預估」）</label>
     <label class="field"><span>時間顯示文字（可空，例如「自然醒」）</span><input name="label" value="${esc(v.label || '')}"></label>
@@ -2290,21 +2300,56 @@ function openEventEditor(day, e) {
     <label class="field"><span>地址</span><input name="addr" value="${esc(v.addr || '')}"></label>
     <label class="field"><span>Google Maps 搜尋字</span><input name="map" value="${esc(v.map || '')}"></label>
     <label class="field"><span>官網／預約連結</span><input name="url" type="url" value="${esc(v.url || '')}"></label>
-    <label class="field"><span>注意事項（紅字）</span><input name="warn" value="${esc(v.warn || '')}"></label>
+    <div class="field"><span>QR／憑證圖片（圖片或 PDF；存在這支裝置，沒網路也能看${v.res ? '；和「預約」裡的憑證是同一批' : ''}）</span><div class="pf-thumbs" id="evProofs"></div></div>
+    <label class="field"><span>雲端連結（貼短網址，行程詳情會出現「☁️ 雲端 QR」按鈕）</span><input name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(v.link || '')}" placeholder="https://…"></label>
     <label class="field"><span>說明（點一下用大視窗編輯）</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="cancel">取消</button><button class="btn btn-primary">儲存</button></div>
   </form>`, (body, entry) => {
     const f = $('#evForm', body);
     bindTextEditor(f.desc, '說明');
+    /* 電腦：Enter 儲存、Shift＋Enter 換行；觸控裝置的換行鍵照常換行。選字中的 Enter 不算 */
+    f.sub.onkeydown = ev => {
+      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && matchMedia('(pointer: fine)').matches) {
+        ev.preventDefault();
+        f.requestSubmit();
+      }
+    };
+    /* 圖片先放在暫存清單，按「儲存」才寫進手機；按取消不會動到原本的圖 */
+    let pics = [], picsDirty = false;
+    const box = $('#evProofs', body);
+    const drawPics = () => {
+      box.innerHTML = pics.map(p => `<button type="button" class="pf-th" data-pid="${esc(p.pid)}" aria-label="刪除這張"><img src="${imgSrc(p.dataUrl)}" alt="憑證"></button>`).join('') +
+        '<button type="button" class="pf-th add" data-a="addpic">＋<small>加圖片</small></button>';
+    };
+    const loaded = getProofs(pfKey).then(a => { pics = a; drawPics(); });
+    box.onclick = async ev => {
+      await loaded;
+      if (ev.target.closest('[data-a=addpic]')) {
+        const files = await pickFile('image/*,application/pdf,.pdf', true);
+        if (files.length && await filesToProofs(files, pics)) { picsDirty = true; drawPics(); toast('圖片已選好，按儲存'); }
+        return;
+      }
+      const th = ev.target.closest('[data-pid]');
+      if (th && await askConfirm('刪除這張圖片？', '刪除')) {
+        pics = pics.filter(p => p.pid !== th.dataset.pid);
+        picsDirty = true;
+        drawPics();
+      }
+    };
     $('[data-act=cancel]', body).onclick = () => closeSheet(entry);
-    f.onsubmit = ev => {
+    f.onsubmit = async ev => {
       ev.preventDefault();
       const fd = new FormData(f);
-      const out = isNew ? { id: uid('e') } : e;
+      let link = (fd.get('link') || '').toString().trim();
+      if (link && !/^[a-z][a-z0-9+.-]*:/i.test(link)) link = 'https://' + link;
+      if (link && !safeUrl(link)) return toast('雲端連結要是 http 或 https 網址');
+      const out = isNew ? { id: newId } : e;
       ['time', 'end', 'type', 'title', 'sub', 'label', 'phone', 'hours', 'addr', 'map', 'url', 'warn', 'desc', 'branch'].forEach(k => {
-        const val = (fd.get(k) ?? '').toString().trim();
+        const val = (fd.get(k) ?? '').toString().replace(/\r\n/g, '\n').trim();
         if (val) out[k] = val; else delete out[k];
       });
+      if (link) out.link = link; else delete out.link;
+      if (picsDirty) await setProofs(pfKey, pics);
       if (fd.get('est')) out.est = true; else delete out.est;
       if (isNew) day.events.push(out);
       saveTrip();
@@ -2894,7 +2939,7 @@ function renderTools() {
   const v = $('#view-tools');
   const rp = ritProgress();
   const local = store.get(K.res, {});
-  const pfRes = getList('res').filter(r => proofCount(r.id, local) > 0);
+  const pfRes = proofEntries(local);
   const pfN = pfRes.reduce((s, r) => s + proofCount(r.id, local), 0);
   const tiles = [
     ['redline', 'block', '過敏紅線卡', '全螢幕日文卡：玉ねぎ／タロイモ完全NG＋兩人飲食喜好', 'hot'],
@@ -3527,6 +3572,39 @@ function pinCardHtml() {
 
 /* 預約憑證照片（2C）：照片存 IndexedDB「proof:預約id」，張數記在 ox26.res，行程卡不用等 IndexedDB 就知道要不要掛 🎫 */
 const proofCount = (id, local = store.get(K.res, {})) => +((local[id] || {}).proofs || 0);
+const proofId = e => e.res || 'ev:' + e.id;
+/* 有圖的預約＋沒有連到預約、自己掛圖的行程 */
+function proofEntries(local = store.get(K.res, {})) {
+  const evs = trip.days.flatMap(d => d.events.filter(e => !e.res).map(e => ({
+    id: 'ev:' + e.id, name: e.title, when: `${md(d.date)} ${e.time}`, icon: e.icon || (TYPES[e.type] || TYPES.SIGHT).icon
+  })));
+  return getList('res').concat(evs).filter(r => proofCount(r.id, local) > 0);
+}
+/* 選好的圖片／PDF 轉成憑證，接在 arr 後面；回傳加了幾張 */
+async function filesToProofs(files, arr) {
+  let added = 0, cut = 0, failed = 0;
+  for (const f of files) {
+    try {
+      if (isPdf(f)) {
+        toast('正在轉換 PDF…');
+        const r = await pdfToImages(f);
+        r.pages.forEach((u, k) => arr.push({ pid: uid('p'), dataUrl: u, name: r.total > 1 ? `${f.name} 第${k + 1}頁` : f.name, ts: Date.now() }));
+        added += r.pages.length;
+        cut += r.total - r.pages.length;
+      } else {
+        arr.push({ pid: uid('p'), dataUrl: await readImage(f, 1800, 'image/jpeg', 0.85), name: f.name, ts: Date.now() });
+        added++;
+      }
+    } catch (err) {
+      failed++;
+      console.warn('憑證加入失敗', f.name, err);
+      if (isPdf(f)) toast(/Password/i.test(String(err && err.name)) ? 'PDF 有設密碼，請先解除再加入' : '這個 PDF 轉不了（要有網路，或改用截圖）');
+    }
+  }
+  if (!failed) toast(`已加 ${added} 張${cut ? `（PDF 超過 12 頁，只取前 12 頁）` : ''}`);
+  else if (added) toast(`已加 ${added} 張，${failed} 個檔案失敗`);
+  return added;
+}
 async function getProofs(id) {
   const v = await idb.get('proof:' + id).catch(() => null);
   return Array.isArray(v) ? v : [];
@@ -3540,8 +3618,8 @@ async function setProofs(id, arr) {
 }
 /* 全螢幕出示：ids 這幾筆預約的照片依序接起來，左右滑或按 ‹ › 換張；關掉時有改過就呼叫 onChange */
 async function showProofs(ids, startId, startPid, onChange) {
-  const resList = getList('res');
   const local = store.get(K.res, {});
+  const resList = proofEntries(local);
   const packs = await Promise.all(ids.map(getProofs));
   let items = ids.flatMap((id, k) => packs[k].map(p => ({ id, p })));
   if (!items.length) return toast('還沒有憑證照片');
@@ -3591,7 +3669,7 @@ function openProofFolder() {
   const local = store.get(K.res, {});
   const year = TRIP_START.slice(0, 4);
   const isoOf = r => { const m = /^(\d{1,2})\/(\d{1,2})/.exec(r.when || ''); return m ? `${year}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : '9999'; };
-  const list = getList('res').filter(r => proofCount(r.id, local) > 0).sort((a, b) => isoOf(a).localeCompare(isoOf(b)));
+  const list = proofEntries(local).sort((a, b) => isoOf(a).localeCompare(isoOf(b)));
   const ids = list.map(r => r.id);
   const total = list.reduce((s, r) => s + proofCount(r.id, local), 0);
   let last = '';
@@ -3658,6 +3736,7 @@ function openResDetail(id) {
     <label class="field" style="margin-top:14px"><span>狀態</span><select id="rdStatus">${RES_STATUSES.map(s => `<option ${s === status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
     <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
+    <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="只存在這支手機">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
     <label class="field"><span>私人備註（座位、訂位人…）</span><textarea id="rdNote" placeholder="只存在這支手機">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>
     <div class="small muted">🔒 只存在這支手機，改了就自動存。</div>
     ${id === 'hotel' ? hotelMailHtml(loc) : ''}
@@ -3666,6 +3745,7 @@ function openResDetail(id) {
     $('#rdStatus', body).onchange = e => { save({ status: e.target.value }); refreshBehind(); toast('已更新狀態'); };
     $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
     $('#rdNote', body).oninput = e => save({ note: e.target.value });
+    $('#rdCard', body).oninput = e => { save({ card: e.target.value.trim() }); refreshBehind(); };
     if (id === 'hotel') bindHotelMail(body, save);
     const drawProofs = async () => {
       const arr = await getProofs(id);
@@ -3682,28 +3762,7 @@ function openResDetail(id) {
         const files = await pickFile('image/*,application/pdf,.pdf', true);
         if (!files.length) return;
         const arr = await getProofs(id);
-        let added = 0, cut = 0, failed = 0;
-        for (const f of files) {
-          try {
-            if (isPdf(f)) {
-              toast('正在轉換 PDF…');
-              const r = await pdfToImages(f);
-              r.pages.forEach((u, k) => arr.push({ pid: uid('p'), dataUrl: u, name: r.total > 1 ? `${f.name} 第${k + 1}頁` : f.name, ts: Date.now() }));
-              added += r.pages.length;
-              cut += r.total - r.pages.length;
-            } else {
-              arr.push({ pid: uid('p'), dataUrl: await readImage(f, 1800, 'image/jpeg', 0.85), name: f.name, ts: Date.now() });
-              added++;
-            }
-          } catch (err) {
-            failed++;
-            console.warn('憑證加入失敗', f.name, err);
-            if (isPdf(f)) toast(/Password/i.test(String(err && err.name)) ? 'PDF 有設密碼，請先解除再加入' : '這個 PDF 轉不了（要有網路，或改用截圖）');
-          }
-        }
-        if (added) { await setProofs(id, arr); drawProofs(); refreshBehind(); }
-        if (!failed) toast(`已存 ${added} 張憑證${cut ? `（PDF 超過 12 頁，只存前 12 頁）` : ''}`);
-        else if (added) toast(`已存 ${added} 張，${failed} 個檔案失敗`);
+        if (await filesToProofs(files, arr)) { await setProofs(id, arr); drawProofs(); refreshBehind(); }
         return;
       }
       const th = e.target.closest('[data-pid]');
@@ -3856,17 +3915,25 @@ async function mergeImport(data, label) {
   const entries = Object.entries(data.res && typeof data.res === 'object' ? data.res : {})
     .filter(([k, v]) => ids.has(k) && v && typeof v === 'object');
   const contacts = Array.isArray(data.contacts) ? data.contacts.filter(c => c && typeof c.name === 'string' && typeof c.num === 'string') : [];
-  if (!entries.length && !contacts.length) return toast('匯入資料裡沒有可用的內容');
-  if (!(await askConfirm(`把「${label}」存進這支手機？\n共 ${entries.length} 筆預約的確認號與備註，只存在本機、不會上傳。`, '存進手機', false))) return;
+  const proofs = Object.entries(data.proofs && typeof data.proofs === 'object' ? data.proofs : {})
+    .map(([k, v]) => [k, (Array.isArray(v) ? v : []).filter(p => p && typeof p.pid === 'string' && /^data:image\//.test(p.dataUrl))])
+    .filter(([k, v]) => ids.has(k) && v.length);
+  const pics = proofs.reduce((n, [, v]) => n + v.length, 0);
+  if (!entries.length && !contacts.length && !pics) return toast('匯入資料裡沒有可用的內容');
+  if (!(await askConfirm(`把「${label}」存進這支手機？\n共 ${entries.length} 筆預約的確認號與備註、${pics} 張憑證圖，只存在本機、不會上傳。`, '存進手機', false))) return;
   const all = store.get(K.res, {});
   for (const [k, v] of entries) {
     const o = {};
     if (typeof v.conf === 'string') o.conf = v.conf;
-    if (typeof v.note === 'string') o.note = v.note;
+    ['note', 'card', 'guest', 'via', 'room'].forEach(f => { if (typeof v[f] === 'string') o[f] = v[f]; });
     if (RES_STATUSES.includes(v.status)) o.status = v.status;
     all[k] = Object.assign(all[k] || {}, o);
   }
   store.set(K.res, all);
+  for (const [k, v] of proofs) {
+    const have = await getProofs(k);
+    await setProofs(k, have.concat(v.filter(p => !have.some(x => x.pid === p.pid))));
+  }
   if (contacts.length) {
     const list = store.get(K.contacts, []);
     contacts.forEach(c => { if (!list.some(x => x.num === c.num)) list.push({ id: uid('c'), name: c.name, num: c.num }); });
