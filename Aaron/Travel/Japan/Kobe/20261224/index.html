@@ -1201,7 +1201,7 @@ const K = {
   trip: 'ox26.trip2', tripVer: 'ox26.tripVer', exp: 'ox26.exp', rate: 'ox26.rate', wx: 'ox26.wx2',
   rit: 'ox26.rit2', todo: 'ox26.todo', res: 'ox26.res', shows: 'ox26.usjShows', usjSeen: 'ox26.usjSeen',
   map: 'ox26.map', contacts: 'ox26.contacts', ui: 'ox26.ui',
-  budget: 'ox26.budget', check: 'ox26.check', med: 'ox26.med', disp: 'ox26.disp', packVer: 'ox26.packVer', taxVer: 'ox26.taxVer'
+  budget: 'ox26.budget', check: 'ox26.check', med: 'ox26.med', disp: 'ox26.disp', packVer: 'ox26.packVer', taxVer: 'ox26.taxVer', cloud: 'ox26.cloud'
 };
 const OLD_KEYS = ['ox26.trip', 'ox26.rit', 'ox26.sr', 'ox26.wx'];
 const $ = (s, r = document) => r.querySelector(s);
@@ -3494,6 +3494,15 @@ function renderInfo() {
       </div>
     </div>
     <div class="card">
+      <div class="card-title">雲端同步</div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-primary" data-act="cloud-up">☁️ 上傳</button>
+        <button class="btn btn-primary" data-act="cloud-apply">⬇️ 套用雲端版本</button>
+        <button class="btn btn-ghost" data-act="cloud-cfg">⚙️ 雲端設定</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">${esc(cloudStatus())}</div>
+    </div>
+    <div class="card">
       <div class="card-title">顯示設定</div>
       <div class="btn-row" style="margin-top:0">
         <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 改回淺色' : '🌙 深色模式'}</button>
@@ -3535,6 +3544,9 @@ function renderInfo() {
     else if (act === 'offline-img') offlineImages();
     else if (act === 'offline-prep') offlinePrep();
     else if (act === 'reset') resetApp();
+    else if (act === 'cloud-up') cloudUpload();
+    else if (act === 'cloud-apply') cloudApply();
+    else if (act === 'cloud-cfg') openCloudCfg();
     else if (act === 'disp-dark' || act === 'disp-font') {
       const d = getDisp();
       if (act === 'disp-dark') d.dark = !d.dark; else d.fs = (d.fs + 1) % FONT_LABELS.length;
@@ -3543,7 +3555,7 @@ function renderInfo() {
       renderInfo();
     }
     else if (act === 'apply-new') {
-      if (await askConfirm('套用新版預設行程？你在 APP 裡改過的行程會被覆蓋（記帳、確認號、QR 不受影響）。', '套用')) {
+      if (await askConfirm('是否覆蓋與更新？\n\n套用新版預設行程後，你在 APP 裡改過的行程會被覆蓋（記帳、確認號、QR 不受影響）。', '確認覆蓋')) {
         trip = structuredClone(TRIP_DEFAULT);
         saveTrip();
         toast('已套用新版行程');
@@ -3979,7 +3991,7 @@ async function exportBackup() {
   const ls = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k.startsWith('ox26.')) ls[k] = localStorage.getItem(k);
+    if (k.startsWith('ox26.') && k !== K.cloud) ls[k] = localStorage.getItem(k);
   }
   const files = await idb.all().catch(() => []);
   const data = { app: APP_ID, dataVer: DATA_VER, exportedAt: new Date().toISOString(), ls, files };
@@ -3995,12 +4007,116 @@ async function importBackup() {
   if (data.mode === 'merge') return mergeImport(data, data.label || file.name);
   if (data.app !== APP_ID || !data.ls) return toast('這不是本 APP 的備份檔');
   if (!(await askConfirm(`匯入 ${String(data.exportedAt || '').slice(0, 10)} 的備份？目前手機上的資料會被覆蓋。`, '匯入'))) return;
-  Object.keys(localStorage).filter(k => k.startsWith('ox26.')).forEach(k => localStorage.removeItem(k));
-  Object.entries(data.ls).forEach(([k, v]) => { if (k.startsWith('ox26.')) localStorage.setItem(k, v); });
+  Object.keys(localStorage).filter(k => k.startsWith('ox26.') && k !== K.cloud).forEach(k => localStorage.removeItem(k));
+  Object.entries(data.ls).forEach(([k, v]) => { if (k.startsWith('ox26.') && k !== K.cloud) localStorage.setItem(k, v); });
   await idb.clear().catch(() => {});
   for (const [k, v] of data.files || []) await idb.set(k, v);
   toast('匯入完成');
   setTimeout(() => location.reload(), 600);
+}
+
+/* ---------- 雲端上傳／套用：透過自己部署的 Apps Script 存到自己的雲端硬碟 ----------
+   網址和密語只存在這台裝置，不寫在原始碼裡。
+   同步：行程、預約資料與憑證圖、主圖、各種清單；不同步：記帳、顯示設定、入境 QR、截圖 */
+const CLOUD_KEYS = [K.trip, K.tripVer, K.res, K.map, K.contacts, K.todo, K.check, K.rit, K.shows, K.usjSeen, K.med, K.packVer, K.taxVer];
+const isCloudKey = k => CLOUD_KEYS.includes(k) || k.startsWith(LIST_KEY);
+const isCloudFile = k => /^(proof|hero):/.test(k);
+const CLOUD_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+let cloudBusy = false;
+
+const cloudTime = iso => new Date(iso).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+function deviceName() {
+  const ua = navigator.userAgent;
+  return /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : '電腦';
+}
+function cloudStatus() {
+  const c = store.get(K.cloud, {});
+  if (!c.url) return '還沒設定：先按「雲端設定」，每台裝置輸入一次。';
+  return c.last || '已設定。改完按「上傳」，其他裝置按「套用雲端版本」。';
+}
+async function cloudCall(action, data) {
+  const { url, key } = store.get(K.cloud, {});
+  let out;
+  try {
+    out = await (await fetch(url, { method: 'POST', body: JSON.stringify({ key, action, data }) })).json();
+  } catch (e) {
+    throw new Error('連不到雲端：檢查網路、網址和部署設定');
+  }
+  if (!out.ok) throw new Error(out.error || '雲端回應錯誤');
+  return out;
+}
+function cloudMark(text) {
+  store.set(K.cloud, Object.assign(store.get(K.cloud, {}), { last: text }));
+  renderInfo();
+}
+
+async function cloudUpload() {
+  if (cloudBusy) return;
+  if (!store.get(K.cloud, {}).url) return openCloudCfg();
+  if (!(await askConfirm('上傳後，雲端最新版會變成這台裝置的行程、預約資料與清單。確定上傳？', '上傳', false))) return;
+  cloudBusy = true;
+  toast('上傳中…');
+  try {
+    const ls = {};
+    Object.keys(localStorage).filter(isCloudKey).forEach(k => { ls[k] = localStorage.getItem(k); });
+    // 讀圖失敗要整個中止，否則別台套用後圖會不見
+    const files = (await idb.all()).filter(([k]) => isCloudFile(k));
+    const out = await cloudCall('upload', { app: APP_ID, kind: 'cloud', dataVer: DATA_VER, device: deviceName(), ls, files });
+    cloudMark(`上次上傳：${cloudTime(out.savedAt)}`);
+    toast('已上傳到雲端');
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+async function cloudApply() {
+  if (cloudBusy) return;
+  if (!store.get(K.cloud, {}).url) return openCloudCfg();
+  cloudBusy = true;
+  toast('讀取雲端中…');
+  try {
+    const { data } = await cloudCall('download');
+    if (!data || data.app !== APP_ID || !data.ls || !Array.isArray(data.files)) return toast('雲端檔案格式不對');
+    if (!(await askConfirm(`是否覆蓋與更新？\n\n雲端版本：${cloudTime(data.savedAt)}，由 ${data.device || '其他裝置'} 上傳。\n這台裝置的行程、預約資料與 QR、清單會被覆蓋；記帳不受影響。`, '確認覆蓋'))) return;
+    // 先寫入雲端的圖，再刪雲端沒有的：中途失敗時舊圖還在
+    const files = data.files.filter(([k]) => isCloudFile(k));
+    for (const [k, v] of files) await idb.set(k, v);
+    const keep = new Set(files.map(([k]) => k));
+    for (const [k] of await idb.all()) if (isCloudFile(k) && !keep.has(k)) await idb.del(k);
+    Object.keys(localStorage).filter(isCloudKey).forEach(k => localStorage.removeItem(k));
+    Object.entries(data.ls).forEach(([k, v]) => { if (isCloudKey(k)) localStorage.setItem(k, v); });
+    trip = loadTrip();
+    store.set(K.cloud, Object.assign(store.get(K.cloud, {}), { last: `已套用 ${cloudTime(data.savedAt)} 的雲端版本` }));
+    toast('已套用雲端版本');
+    setTimeout(() => location.reload(), 600);
+  } catch (e) {
+    toast(e.message || '套用失敗');
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+function openCloudCfg() {
+  const cfg = store.get(K.cloud, {});
+  openSheet('雲端設定', `<form id="cloudForm">
+    <label class="field"><span>雲端程式網址（結尾是 /exec）</span><input name="url" type="url" value="${esc(cfg.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label class="field"><span>密語（和雲端程式裡的一樣）</span><input name="key" type="password" value="${esc(cfg.key || '')}" autocomplete="off"></label>
+    <div class="small muted" style="margin-bottom:10px">🔒 只存在這台裝置，不會寫進網頁。</div>
+    <button class="btn btn-primary btn-block">儲存</button></form>`, (body, entry) => {
+    $('#cloudForm', body).onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const url = fd.get('url').trim(), key = fd.get('key').trim();
+      if (url && !CLOUD_URL_RE.test(url)) return toast('網址要是 script.google.com 開頭、/exec 結尾');
+      if (url && !key) return toast('請輸入密語');
+      store.set(K.cloud, url ? { url, key } : {});
+      closeSheet(entry);
+      renderInfo();
+      toast('已儲存');
+    };
+  });
 }
 
 async function resetApp() {
