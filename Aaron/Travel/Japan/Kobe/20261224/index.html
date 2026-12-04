@@ -4050,17 +4050,28 @@ function cloudMark(text) {
   renderInfo();
 }
 
+/* 兩個確認框都列出內容，空白裝置才不會不知不覺蓋掉別台的代號和圖（主圖不算） */
+function cloudCount(resJson, files) {
+  let res = {};
+  try { res = JSON.parse(resJson) || {}; } catch (e) { /* 沒有預約資料 */ }
+  const codes = Object.values(res).filter(r => r && (r.conf || r.card)).length;
+  const pics = files.reduce((n, [k, v]) => n + (k.startsWith('proof:') && Array.isArray(v) ? v.length : 0), 0);
+  return { codes, pics, text: `預約代號 ${codes} 筆、憑證圖 ${pics} 張` };
+}
+
 async function cloudUpload() {
   if (cloudBusy) return;
   if (!store.get(K.cloud, {}).url) return openCloudCfg();
-  if (!(await askConfirm('上傳後，雲端最新版會變成這台裝置的行程、預約資料與清單。確定上傳？', '上傳', false))) return;
   cloudBusy = true;
-  toast('上傳中…');
   try {
     const ls = {};
     Object.keys(localStorage).filter(isCloudKey).forEach(k => { ls[k] = localStorage.getItem(k); });
     // 讀圖失敗要整個中止，否則別台套用後圖會不見
     const files = (await idb.all()).filter(([k]) => isCloudFile(k));
+    const mine = cloudCount(ls[K.res], files);
+    if (!(await askConfirm(`上傳後，雲端最新版會變成這台裝置的行程、預約資料與清單。\n\n這台裝置：${mine.text}\n\n確定上傳？`, '上傳', false))) return;
+    if ((!mine.codes || !mine.pics) && !(await askConfirm(`⚠️ 這台裝置只有${mine.text}。\n\n其他裝置套用這個版本後，這裡沒有的代號和圖片會被清掉。\n如果別台的資料比較完整，請按「取消」。\n\n還是要上傳？`, '仍要上傳'))) return;
+    toast('上傳中…');
     const out = await cloudCall('upload', { app: APP_ID, kind: 'cloud', dataVer: DATA_VER, device: deviceName(), ls, files });
     cloudMark(`上次上傳：${cloudTime(out.savedAt)}`);
     toast('已上傳到雲端');
@@ -4079,9 +4090,12 @@ async function cloudApply() {
   try {
     const { data } = await cloudCall('download');
     if (!data || data.app !== APP_ID || !data.ls || !Array.isArray(data.files)) return toast('雲端檔案格式不對');
-    if (!(await askConfirm(`是否覆蓋與更新？\n\n雲端版本：${cloudTime(data.savedAt)}，由 ${data.device || '其他裝置'} 上傳。\n這台裝置的行程、預約資料與 QR、清單會被覆蓋；記帳不受影響。`, '確認覆蓋'))) return;
-    // 先寫入雲端的圖，再刪雲端沒有的：中途失敗時舊圖還在
     const files = data.files.filter(([k]) => isCloudFile(k));
+    const theirs = cloudCount(data.ls[K.res], files);
+    const mine = cloudCount(localStorage.getItem(K.res), (await idb.all()).filter(([k]) => isCloudFile(k)));
+    const less = theirs.codes < mine.codes || theirs.pics < mine.pics ? '⚠️ 雲端的代號或圖片比這台少，覆蓋後多出來的會被清掉。\n\n' : '';
+    if (!(await askConfirm(`是否覆蓋與更新？\n\n雲端版本：${cloudTime(data.savedAt)}，由 ${data.device || '其他裝置'} 上傳。\n雲端內容：${theirs.text}\n這台目前：${mine.text}\n\n${less}這台裝置的行程、預約資料與 QR、清單會被覆蓋；記帳不受影響。`, '確認覆蓋'))) return;
+    // 先寫入雲端的圖，再刪雲端沒有的：中途失敗時舊圖還在
     for (const [k, v] of files) await idb.set(k, v);
     const keep = new Set(files.map(([k]) => k));
     for (const [k] of await idb.all()) if (isCloudFile(k) && !keep.has(k)) await idb.del(k);
