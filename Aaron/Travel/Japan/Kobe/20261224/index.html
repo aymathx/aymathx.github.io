@@ -495,6 +495,22 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .quick-nav button:last-child { margin-right: auto; }
 .topbar .title, .topbar .kicker { cursor: pointer; }
 .info-sec { scroll-margin-top: calc(var(--top-h, 120px) + 6px); }
+.quick-nav.seg { gap: 6px; padding: 0 16px 4px; }
+.quick-nav.seg button { flex: 1; margin: 0; padding: 8px 6px; font-size: 13.5px; font-family: inherit; }
+.quick-nav.seg button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.quick-nav.jump button { padding: 6px 14px; font-size: 11.5px; box-shadow: var(--shadow); }
+.fold-head { flex: 1; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-weight: 700; font-size: 15.5px; color: var(--navy); }
+.fold-head i { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.fold-head .late { font-size: 12.5px; color: var(--red); }
+.fold-card { padding: 14px 16px; }
+.fold-card > .fold-body { margin-top: 12px; }
+.btn-row.pair { flex-wrap: nowrap; }
+.btn-row.pair .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+.pin-more { display: block; margin-top: 4px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: underline; }
+.pin-acts { display: flex; gap: 8px; margin: 10px 0 8px; }
+.pin-acts > * { flex: 1; text-align: center; background: #fff; color: #233B7D; border-radius: 999px; padding: 8px 4px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.pin-full { display: block; width: 100%; color: #fff; font-weight: 700; font-size: 13.5px; padding: 8px 0; }
+.hero-credit { position: absolute; top: 6px; right: 8px; z-index: 2; font-size: 9.5px; color: #fff; background: rgba(0, 0, 0, .45); border-radius: 6px; padding: 1px 6px; text-decoration: none; }
 .res-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 0; border-top: 1px solid var(--line); }
 .res-row:first-child { border-top: 0; }
 .res-row .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; flex: none; }
@@ -647,8 +663,11 @@ html.dark .det-desc.det-ev, html.dark #evForm textarea[name="desc"] { color: #5E
 <header class="topbar">
   <div class="kicker" id="countdown">KOBE CHRISTMAS 2026</div>
   <div class="title">【 神戸聖誕之旅 】</div>
-  <nav class="quick-nav" id="quickNav" aria-label="資訊頁快速跳轉" hidden>
-    <button data-jump="sec-visit">VISIT</button><button data-jump="sec-tax">TAX</button><button data-jump="sec-map">MAP</button><button data-jump="sec-emg">EMERGENCY</button><button data-jump="sec-hotel">HOTEL</button><button data-jump="sec-res">RESERVATIONS</button><button data-jump="sec-data">DATA</button>
+  <nav class="quick-nav seg" id="quickNav" aria-label="資訊頁分頁" hidden>
+    <button data-tab="book">預約・住宿</button><button data-tab="set">資訊・設定</button>
+  </nav>
+  <nav class="quick-nav jump" id="todoNav" aria-label="待辦頁快速跳轉" hidden>
+    <button data-jump="todo">TO-DO</button><button data-jump="pack">PACKING</button><button data-jump="souv">SOUVENIRS</button>
   </nav>
 </header>
 
@@ -710,7 +729,8 @@ const HOTEL = {
   phone: '078-325-8111',
   url: 'https://www.kobe-orientalhotel.co.jp/',
   map: '神戸メリケンパークオリエンタルホテル',
-  inOut: 'IN 15:00／OUT 11:00',
+  checkIn: '15：00',
+  checkOut: '11：00',
   rows: [
     ['地址', '〒650-0042 兵庫県神戸市中央区波止場町5-6（メリケンパーク）'],
     ['交通', 'みなと元町駅 2 號出口徒步約 8 分｜JR・阪神 元町駅徒步約 15 分｜三宮有免費接駁巴士（每日；乘車處與末班待確認）'],
@@ -838,12 +858,13 @@ const DAY_RITUALS = {
 
 /* 點燈資訊；日出日落另以天文公式計算 */
 const LIGHTS = [
-  { dates: ['2026-12-25'], usj: true, name: 'USJ 夜間秀「ライト・アップ・ザ・ナイト」＋「ジョイ・オブ・ライツ」', place: 'グラマシーパーク（紐約區）｜11/25–1/11', time: '2026 場次未公布（2025 年約 17:30、19:30）', status: '霍格華茲城堡投影也在晚上；特別鑑賞エリア ¥1,700 起', url: 'https://www.usj.co.jp/web/ja/jp/events/christmas-2026/universal-holiday-wonders/light-up-the-night' },
-  { dates: ['2026-12-24', '2026-12-25'], name: '神戸メリケンクリスマス（ドローンショー等）', place: 'メリケンパーク（飯店旁）', time: '2025 年 12/20–12/25', status: '2026 未公布；12/24 深夜才到、12/25 在 USJ，可能會錯過', url: 'https://rurubu.jp/andmore/article/5098' },
-  { dates: ['2026-12-24', '2026-12-25'], name: '旧居留地・南京町 クリスマスライトアップ', place: '旧居留地・南京町', time: '2025 年 11/22–12/25，傍晚起', status: '2026 未公布；12/26 之後可能已撤', url: 'https://www.kobe-kyoryuchi.com/' },
+  { dates: ['2026-12-25'], usj: true, name: 'USJ 夜間秀「ライト・アップ・ザ・ナイト」＋「ジョイ・オブ・ライツ」', place: 'グラマシーパーク（紐約區）｜11/25–1/11（12/31 休演）', time: '17:30、19:30（依日期不同，約一週前公布當日場次）', status: '官網 12/5 查；霍格華茲城堡投影也在晚上；特別鑑賞エリア ¥1,700 起', url: 'https://www.usj.co.jp/web/ja/jp/events/christmas-2026/universal-holiday-wonders/light-up-the-night' },
+  { dates: ['2026-12-24', '2026-12-25'], name: '神戸メリケンクリスマス 2026（無人機秀）', place: 'メリケンパーク（飯店旁）', time: '12/19–12/25 16:00–21:00｜無人機秀每天 2 場（時刻未公布）', status: '免費；煙火只有 12/19、12/25；雨天或強風取消。12/24 抵達時已結束，12/25 要提早離開 USJ 才趕得上', url: 'https://kobemerikenxmas.com/' },
+  { dates: ['2026-12-24', '2026-12-25'], name: 'KOBE UMIAKARI（港區冬季燈飾）', place: '神戸ハーバーランド umie MOSAIC 一帶', time: '11/7–12/25｜モザイク広場 10:00–24:30、センターストリート 16:00–24:30', status: '深夜抵達後還看得到', url: 'https://www.merikenpark.com/2026/kobe-umiakari-2026/' },
+  { dates: ['2026-12-24', '2026-12-25'], name: '旧居留地・南京町 クリスマスライトアップ', place: '旧居留地・南京町', time: '2025 年 11/22–12/25，傍晚起', status: '2026 未查到公布；12/26 之後可能已撤', url: 'https://www.kobe-kyoryuchi.com/' },
   { dates: ['2026-12-24', '2026-12-25'], name: '飯店大廳聖誕裝飾', place: '神戸メリケンパークオリエンタルホテル', time: '2025 年 11/1–12/25', status: '2026 未公布', url: 'https://san-tatsu.jp/pressrelease/461450/' },
-  { dates: ['2026-12-26'], name: 'Harborland 冬季燈飾＋モザイク大観覧車 LED', place: '神戸ハーバーランド umie／MOSAIC', time: '參考 2025：センターストリート 16:00–24:30、モザイク広場 10:00–24:30', status: '2026 待公布；聖誕樹通常到 12/25，ガス燈通り燈飾通常到 2 月', url: 'https://www.walkerplus.com/event/ar0728e17606/' },
-  { dates: ['2026-12-26'], name: '神戸ポートタワー LED 點燈', place: 'メリケンパーク', time: '每晚', status: '從摩天輪和飯店都看得到；2026 聖誕配色未確認', url: 'https://www.kobe-port-tower.com/' }
+  { dates: ['2026-12-26'], name: 'ハーバーランド ガス燈通り＋モザイク大観覧車', place: '神戸ハーバーランド umie／MOSAIC', time: '日落後（ガス燈通り全年點燈，結束時間待確認）', status: 'KOBE UMIAKARI 與聖誕樹只到 12/25，今天看常設燈飾', url: 'https://kobe-journal.com/archives/3255968792.html' },
+  { dates: ['2026-12-26'], name: '神戸ポートタワー LED 點燈', place: 'メリケンパーク', time: '每晚', status: '從摩天輪和飯店都看得到；官網未公布點燈時間與聖誕配色', url: 'https://www.kobe-port-tower.com/' }
 ];
 
 /* 預約清單（公開資訊）；狀態、確認號、私人備註存在手機 */
@@ -1203,7 +1224,7 @@ const K = {
   trip: 'ox26.trip2', tripVer: 'ox26.tripVer', exp: 'ox26.exp', rate: 'ox26.rate', wx: 'ox26.wx2',
   rit: 'ox26.rit2', todo: 'ox26.todo', res: 'ox26.res', shows: 'ox26.usjShows', usjSeen: 'ox26.usjSeen',
   map: 'ox26.map', contacts: 'ox26.contacts', ui: 'ox26.ui',
-  budget: 'ox26.budget', check: 'ox26.check', med: 'ox26.med', disp: 'ox26.disp', packVer: 'ox26.packVer', taxVer: 'ox26.taxVer', cloud: 'ox26.cloud'
+  hotel: 'ox26.hotel', budget: 'ox26.budget', check: 'ox26.check', med: 'ox26.med', disp: 'ox26.disp', packVer: 'ox26.packVer', taxVer: 'ox26.taxVer', cloud: 'ox26.cloud'
 };
 const OLD_KEYS = ['ox26.trip', 'ox26.rit', 'ox26.sr', 'ox26.wx'];
 const $ = (s, r = document) => r.querySelector(s);
@@ -1560,8 +1581,18 @@ const LIST_DEFAULTS = {
   light: () => LIGHTS.map((l, i) => ({ id: 'lt' + i, ...l })),
   transit: () => TRANSIT.map(([k, v], i) => ({ id: 'tr' + i, k, v })),
   pack: () => PACK_DEFAULT,
-  souv: () => SOUV_ITEMS.map((text, i) => ({ id: 'sv' + i, text }))
+  souv: () => SOUV_ITEMS.map((text, i) => ({ id: 'sv' + i, text })),
+  tax: () => TAX_DEFAULT.map((text, i) => ({ id: 'tax' + i, text, head: i === 0 }))
 };
+const TAX_DEFAULT = [
+  '回程：KIX T1 4F，託運行李前完成',
+  '結帳出示護照，先付含稅價，登記退款方式。同一店家同一天未稅滿 ¥5,000。',
+  '出境時用退稅機刷護照（12 台，B 櫃台與 E–F 櫃台附近），或用 Visit Japan Web 連機場專用 Wi-Fi（A–H 櫃台範圍；官方建議，退稅機可能排隊）。',
+  '綠燈：完成。紅燈：帶商品到海關檢查區。',
+  '以一張收據為單位：少一件，整張都不能確認。',
+  '食品、飲料、化妝品在日本用掉就不能確認；已用掉的向海關櫃台申報，不要刷機台。',
+  '購買隔天起 90 天內完成。退款方式依店家：銀行、信用卡、App 或出境地領現金。'
+];
 const RES_ICONS = [['flight', '✈️ 航班'], ['boat', '⛴️ 船'], ['taxi', '🚕 車'], ['train', '🚃 電車'], ['hotel', '🏨 住宿'], ['food', '🍴 餐廳'], ['cafe', '☕ 咖啡'], ['ticket', '🎟️ 票券'], ['place', '📍 地點']];
 const F = (k, label, type = 'text', req = false, opts = []) => ({ k, label, type, req, opts });
 const LIST_FIELDS = {
@@ -1576,7 +1607,8 @@ const LIST_FIELDS = {
   light: [F('name', '名稱', 'text', true), F('place', '地點'), F('time', '時間'), F('status', '狀態／備註', 'textarea'), F('dates', '顯示在哪幾天的行程頁', 'days'), F('url', '來源網址', 'url')],
   transit: [F('k', '項目', 'text', true), F('v', '內容', 'textarea', true)],
   pack: [F('text', '要帶的東西', 'text', true), F('sub', '補充（可空）'), F('grp', '分組（選既有的或打新的）', 'pcat', true), F('who', '誰要帶', 'select', true, PACK_WHO)],
-  souv: [F('text', '要買的東西', 'text', true), F('sub', '在哪買、幫誰買（可空）')]
+  souv: [F('text', '要買的東西', 'text', true), F('sub', '在哪買、幫誰買（可空）')],
+  tax: [F('text', '內容', 'textarea', true)]
 };
 const LIST_GROUP = { rit: 'who', phrase: 'cat', pack: 'grp' };
 let listEdit = null;
@@ -1643,6 +1675,7 @@ function leAdd(name, preset = {}) {
 function moveItem(list, i, dir, gk) {
   let j = i + dir;
   while (gk && j >= 0 && j < list.length && list[j][gk] !== list[i][gk]) j += dir;
+  if (list[j] && list[j].id === 'hotel') j += dir; // 住宿不在清單裡顯示，移動時跳過
   if (j < 0 || j >= list.length) return false;
   [list[i], list[j]] = [list[j], list[i]];
   return true;
@@ -1716,6 +1749,21 @@ function openItemForm(name, item, isNew, onSave) {
 /* =========================================================
    導覽
    ========================================================= */
+/* 收合區塊：打開哪幾個只記在記憶體，換分頁或重開 APP 都回到收合 */
+const openFold = new Set();
+function foldHtml(key, title, body, { extra = '', tool = '' } = {}) {
+  const open = openFold.has(key);
+  return `<div class="card fold-card info-sec" id="fold-${key}"><div style="display:flex;align-items:center;gap:10px"><button class="fold-head" data-fold="${key}" aria-expanded="${open}"><span>${title}</span>${open ? '' : extra}<i>${open ? '▴ 收合' : '▾'}</i></button>${open ? tool : ''}</div>${open ? `<div class="fold-body">${body()}</div>` : ''}</div>`;
+}
+function foldClick(e, redraw) {
+  const b = e.target.closest('[data-fold]');
+  if (!b) return false;
+  const k = b.dataset.fold;
+  if (openFold.has(k)) { openFold.delete(k); listEdit = null; } else openFold.add(k);
+  redraw();
+  return true;
+}
+
 function switchView(v) {
   ui.view = v;
   saveUi();
@@ -1723,6 +1771,8 @@ function switchView(v) {
   $$('.tab').forEach(el => el.classList.toggle('active', el.dataset.view === v));
   $('#nowFab').classList.toggle('show', v === 'trip');
   $('#quickNav').hidden = v !== 'info';
+  $('#todoNav').hidden = v !== 'todo';
+  openFold.clear();
   setTopH();
   listEdit = null;
   RENDER[v]();
@@ -1762,19 +1812,24 @@ function renderTodo() {
   const today = nowAt(8).date;
   const list = getList('todo');
   const ed = listEdit === 'todo';
-  v.innerHTML = `<div class="sec-row"><div class="sec-title">TO-DO ${list.filter(t => done[t.id]).length}/${list.length}</div>${leToggle('todo')}</div>
-    <div class="card">${list.map(t => {
+  const lateN = list.filter(t => !done[t.id] && t.due < today).length;
+  const todoBody = () => list.map(t => {
       const ok = !!done[t.id];
       const late = !ok && t.due < today;
       const due = `<div class="small ${late ? '' : 'muted'}" ${late ? 'style="color:var(--red);font-weight:700"' : ''}>${late ? '⚠️ 已過建議日 ' : '建議 '}${md(t.due)} 前</div>`;
       return ed ? `<div class="le-row"><span class="grow"><div class="ttl">${esc(t.text)}</div>${due}</span>${leTools('todo', t.id)}</div>`
         : `<button class="list-row ${ok ? 'done' : ''}" data-todo="${esc(t.id)}" style="width:100%;text-align:left"><span class="chk ${ok ? 'on' : ''}">${ok ? '✓' : ''}</span><span class="grow"><div class="ttl">${esc(t.text)}</div>${due}</span></button>`;
-    }).join('') || '<div class="empty">沒有待辦</div>'}
-    ${ed ? leAdd('todo', { due: today }) : ''}</div>
-    ${packSec()}
-    ${checkSec('souv', 'SOUVENIRS 伴手禮')}`;
+    }).join('') || '<div class="empty">沒有待辦</div>';
+  const pack = packSec(), souv = checkSec('souv', 'Omiyage');
+  v.innerHTML = foldHtml('todo', `To Do List ${list.filter(t => done[t.id]).length} / ${list.length}`,
+      () => todoBody() + (ed ? leAdd('todo', { due: today }) : ''),
+      { extra: lateN ? `<span class="late">⚠️ ${lateN} 項過期</span>` : '', tool: leToggle('todo') })
+    + foldHtml('pack', pack.title, () => pack.body, { tool: leToggle('pack') })
+    + foldHtml('souv', souv.title, () => souv.body, { tool: leToggle('souv') })
+    + taxSec();
   updateTabDots();
   v.onclick = async e => {
+    if (foldClick(e, renderTodo)) return;
     if (await listClick(e, renderTodo)) return;
     const pv = e.target.closest('[data-pkview]');
     if (pv) { ui.packView = pv.dataset.pkview; saveUi(); return renderTodo(); }
@@ -1823,14 +1878,13 @@ function packSec() {
   };
   const seg = ed ? '' : `<div class="pk-seg" role="group" aria-label="看誰的清單">${[['all', '全部'], ['A', 'Aaron'], ['Y', 'Yvonne']].map(([k, l]) => `<button data-pkview="${k}" class="${k === view ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const prog = !ed && total ? `<div class="pack-prog"><span class="ring" style="--p:${pct}"><span>${pct}%</span></span><span>${view === 'all' ? '兩人合計' : PNAME[view]} 已打包 <b>${n}</b> / ${total} 件</span></div>` : '';
-  return `<div class="sec-row"><div class="sec-title">PACKING 打包${ed ? '' : ` ${n}/${total}`}</div>${leToggle('pack')}</div>
-    <div class="card">${seg}${prog}${groups.map(g => {
+  return { title: `Packing ${n} / ${total}`, body: `${seg}${prog}${groups.map(g => {
       const rs = shown.filter(r => r.it.grp === g);
       const gn = rs.reduce((s, r) => s + r.slots.filter(sl => done[sl.key]).length, 0);
       const gt = rs.reduce((s, r) => s + r.slots.length, 0);
       return `<div class="pk-grp">${esc(g)}${ed ? '' : ` <small>${gn}/${gt}</small>`}</div>${rs.map(row).join('')}`;
     }).join('') || '<div class="empty">還沒有項目</div>'}
-    ${ed ? leAdd('pack', { grp: PACK_GROUPS[0], who: 'each' }) : ''}</div>`;
+    ${ed ? leAdd('pack', { grp: PACK_GROUPS[0], who: 'each' }) : ''}` };
 }
 
 /* 伴手禮：可以打勾、可以編輯（8-4） */
@@ -1843,11 +1897,25 @@ function checkSec(name, title) {
   const pct = list.length ? Math.round(n / list.length * 100) : 0;
   /* 打包進度（2026-10-28 附帶）：進度圈＋已打包幾件 */
   const prog = name === 'pack' && list.length && !ed ? `<div class="pack-prog"><span class="ring" style="--p:${pct}"><span>${pct}%</span></span><span>已打包 <b>${n}</b> / ${list.length} 件</span></div>` : '';
-  return `<div class="sec-row"><div class="sec-title">${title} ${n}/${list.length}</div>${leToggle(name)}</div>
-    <div class="card">${prog}${list.map(t => ed
+  return { title: `${title} ${n} / ${list.length}`, body: `${prog}${list.map(t => ed
       ? `<div class="le-row">${txt(t)}${leTools(name, t.id)}</div>`
       : `<button class="list-row ${done[t.id] ? 'done' : ''}" data-chk="${esc(t.id)}" style="width:100%;text-align:left"><span class="chk ${done[t.id] ? 'on' : ''}">${done[t.id] ? '✓' : ''}</span>${txt(t)}</button>`).join('') || '<div class="empty">還沒有項目</div>'}
-    ${ed ? leAdd(name) : ''}</div>`;
+    ${ed ? leAdd(name) : ''}` };
+}
+
+/* 日本退稅：標題和每一條都能改（2026-12-05 從資訊頁搬到待辦頁） */
+function taxSec() {
+  const list = getList('tax');
+  const ed = listEdit === 'tax';
+  const body = ed
+    ? list.map(t => `<div class="le-row"><span class="grow"><div class="${t.head ? 'ttl' : 'small'}">${esc(t.text)}</div></span>${leTools('tax', t.id)}</div>`).join('') + leAdd('tax')
+    : list.filter(t => t.head).map(t => `<div class="card-title">${esc(t.text)}</div>`).join('') +
+      `<ol class="small" style="margin:8px 0 0 18px;line-height:1.8">${list.filter(t => !t.head).map(t => `<li>${esc(t.text)}</li>`).join('')}</ol>`;
+  return `<div class="sec-row"><div class="sec-title">TAX REFUND 退稅</div>${leToggle('tax')}</div>
+    <div class="card">${body}
+      <div class="small muted" style="margin-top:8px">2026-11-30 查日本觀光廳與大阪稅關；出發前再看一次官網。手續費依各業者。</div>
+      <div class="btn-row"><a class="btn btn-ghost" href="https://www.customs.go.jp/osaka/about/images/kix_tax%20refund_en.pdf" target="_blank" rel="noopener">關西機場官方指南</a><a class="btn btn-ghost" href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">觀光廳說明</a></div>
+    </div>`;
 }
 
 /* =========================================================
@@ -1913,7 +1981,7 @@ function renderDay(day) {
     </div>
     <div id="wx"><div class="wx-meta">天氣載入中…</div></div>
     <button class="pill-line" data-act="lights">🌇 日落 <b>${sun.set}</b>${nLights ? `・🎄 點燈 ${nLights} 處` : `・🌃 天黑 <b>${sunTimes(day.date, loc.lat, loc.lon, -6).set}</b>`}<span class="chev">›</span></button>
-    <button class="hotel-line" data-act="hotel"><span class="hl-bar"></span><span class="grow"><span class="lbl">住宿資訊</span><span class="nm">${esc(HOTEL.name)}</span><span class="sub">${esc(hotelLine)}</span></span><span class="chev">›</span></button>
+    <button class="hotel-line" data-act="hotel"><span class="hl-bar"></span><span class="grow"><span class="lbl">住宿資訊</span><span class="nm">${esc(hotelInfo().name)}</span><span class="sub">${esc(hotelLine)}</span></span><span class="chev">›</span></button>
     ${day.branches ? `<div class="branch-toggle" id="branchSeg">
       <button data-b="A" class="${br === 'A' ? 'on' : ''}">A ${esc(day.branches.A)}</button>
       <button data-b="B" class="${br === 'B' ? 'on' : ''}">B ${esc(day.branches.B)}</button></div>` : ''}
@@ -2019,9 +2087,33 @@ function toggleRitual(id) {
   toast(st[id] ? '✓ 已打卡' : '已取消打卡');
 }
 
+/* 內建主圖（Wikimedia Commons 實景照，授權要求標作者）；自己設了主圖就用自己的 */
+const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
+const HERO_PHOTO = {
+  d1: { by: 'そらみみ', lic: 'CC BY-SA 4.0', page: 'Kobe_Meriken_Park_Oriental_Hotel_and_Cruise_ship_%22Concerto%22_at_Kobe_Port_at_night_2.jpg' },
+  d2: { by: 'Freddo', lic: 'CC BY-SA 4.0', page: 'Harry_Potter_and_the_Forbidden_Journey_by_night_USJ.JPG' },
+  d3: { by: 'Brett Fagan', lic: 'CC0', page: 'Kobe%27s_Harborland,_Hyogo,_Japan_--_Night_View_of_Mosaic_Ferris_Wheel.jpg' },
+  d4: { by: '663highland', lic: 'CC BY 2.5', page: 'Daimaru_kobe04_1920.jpg' }
+};
+// 開 APP 時先抓一次主圖，讓離線快取裡有它們
+if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => Object.keys(HERO_PHOTO).forEach(k => fetch(`hero/${k}.jpg`))).catch(() => {});
+function builtinHero(day) {
+  const hero = $('#hero'), p = HERO_PHOTO[day.id], art = $('.hero-art', hero);
+  if (!p || !art) return;
+  const img = document.createElement('img');
+  img.className = 'hero-img';
+  img.alt = '';
+  img.onerror = () => { art.innerHTML = HERO_ART[day.theme] || HERO_ART.kobe; $('.hero-credit', hero)?.remove(); };
+  img.src = `hero/${day.id}.jpg`;
+  art.innerHTML = '';
+  art.appendChild(img);
+  hero.insertAdjacentHTML('beforeend', `<a class="hero-credit" href="${COMMONS + p.page}" target="_blank" rel="noopener">📷 ${p.by}｜${p.lic}</a>`);
+}
+
 async function applyHeroImage(day) {
   const hero = $('#hero');
-  if (!hero || !day.bg) return;
+  if (!hero) return;
+  if (!day.bg) return builtinHero(day);
   let src = day.bg;
   if (src.startsWith('idb:')) {
     const f = await idb.get(src.slice(4)).catch(() => null);
@@ -2254,12 +2346,11 @@ function openEventDetail(day, id) {
     ${e.sub ? `<div class="det-sub det-ev">${esc(e.sub)}</div>` : ''}
     ${resLocal.card ? `<div class="det-card">🔒 ${esc(resLocal.card)}</div>` : ''}
     ${e.wasTitle ? `<div class="det-was">☔ 雨天備案，原本是「${esc(e.wasTitle)}」；切回晴天行程就會換回來。</div>` : ''}
-    ${pf ? `<button class="btn btn-primary btn-block" data-act="proof" style="margin-top:10px">🎫 出示 QR／憑證（${pf} 張）</button>` : ''}
+    ${e.map || e.addr || pf ? `<div class="btn-row pair">${e.map || e.addr ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : ''}${pf ? `<button class="btn btn-primary" data-act="proof">🎫 出示 QR（${pf}）</button>` : ''}</div>` : ''}
     ${e.res === 'ishidaya' ? '<button class="btn btn-primary btn-block" data-act="shopmenu" style="margin-top:10px">📖 看菜單（附照片）</button>' : ''}
     ${rows.length ? `<div class="det-rows">${rows.join('')}</div>` : ''}
     ${e.desc ? `<div class="det-desc det-ev">${esc(e.desc)}</div>` : ''}
     <div class="btn-row">
-      ${e.map || e.addr ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : ''}
       ${safeUrl(e.link) ? `<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">☁️ 雲端 QR</a>` : ''}
       ${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
       ${isFood ? `<button class="btn btn-red" data-act="redline">${ic('block')} 紅線卡</button><button class="btn" data-act="menu">${ic('food')} 菜單翻譯</button>` : ''}
@@ -2453,28 +2544,7 @@ function openDayEditor(day) {
   });
 }
 
-function openHotel() {
-  const resLocal = store.get(K.res, {}).hotel || {};
-  openSheet('住宿', `
-    <div class="det-title ja">${esc(HOTEL.name)}</div>
-    <div class="det-sub">${esc(HOTEL.zh)}｜✅ 已訂</div>
-    <dl class="kv" style="margin-top:12px">${HOTEL.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-    ${resLocal.conf ? `<div class="det-rows"><div><span class="k">${ic('ticket')}</span><span style="flex:1">訂房代號 <b>${esc(resLocal.conf)}</b></span><button class="btn btn-sm" data-copy="${esc(resLocal.conf)}">複製</button></div></div>` : ''}
-    ${HOTEL.tip ? `<div class="note" style="margin-top:12px">${esc(HOTEL.tip)}</div>` : ''}
-    <div class="btn-row">
-      ${HOTEL.phone ? `<a class="btn btn-primary" href="${telHref(HOTEL.phone)}">${ic('phone')} ${esc(HOTEL.phone)}</a>` : ''}
-      <a class="btn" href="${mapUrl(HOTEL.map)}" target="_blank" rel="noopener">${ic('map')} 地圖</a>
-      ${HOTEL.url ? `<a class="btn" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網</a>` : ''}
-      <button class="btn" data-act="taxi">${ic('taxi')} 給司機看</button>
-    </div>`, body => {
-    body.onclick = e => {
-      const c = e.target.closest('[data-copy]');
-      if (c) return copyText(c.dataset.copy);
-      if (e.target.closest('[data-act=taxi]')) showTaxiCard(getList('taxi')[0] || TAXI[0]);
-    };
-  });
-}
-
+function openHotel(actions = true) { openResDetail('hotel', actions); }
 /* =========================================================
    錢包：匯率（自動抓＋手動鎖定）＋記帳
    ========================================================= */
@@ -3344,7 +3414,7 @@ function openMapShots() {
     const all = (await idb.all().catch(() => [])).filter(([k]) => k.startsWith('map:')).sort((a, b) => b[1].ts - a[1].ts);
     const days = sortedDays();
     body.innerHTML = `
-      <div class="note small">把 Google Maps 的路線、站內地圖、餐廳位置先截圖存進來。圖片只存在這支手機，沒網路也能看。</div>
+      <div class="note small">把 Google Maps 的路線、站內地圖、餐廳位置先截圖存進來。雲端上傳時一併存到你的私人資料夾；沒網路也能看。</div>
       <div class="row2" style="margin-top:12px;align-items:end">
         <label class="field" style="margin-bottom:0"><span>標記為</span><select id="shotTag"><option value="">一般</option>${days.map(d => `<option value="${esc(d.date)}">${md(d.date)} ${esc(d.title)}</option>`).join('')}</select></label>
         <button class="btn btn-primary" data-act="add" style="margin-bottom:0">📷 加入截圖</button>
@@ -3416,86 +3486,51 @@ function openTransit() {
 function renderInfo() {
   const v = $('#view-info');
   const resLocal = store.get(K.res, {});
-  const mapCfg = store.get(K.map, { link: '', embed: '' });
   const contacts = store.get(K.contacts, []);
   const storedVer = store.get(K.tripVer, DATA_VER);
   const edEmg = listEdit === 'emg';
   const edRes = listEdit === 'res';
   const disp = getDisp();
   const resStatus = r => { const s = (resLocal[r.id] || {}).status; return RES_STATUSES.includes(s) ? s : r.status; };
-  /* 區塊順序（2026-10-22）：VISIT → MAP → EMERGENCY → HOTEL → RESERVATIONS → DATA，標題列有同順序的跳轉按鈕 */
-  v.innerHTML = `
-    ${store.get(K.trip, null) && storedVer < DATA_VER ? `<div class="update-banner"><span>行程預設資料有新版本</span><button class="btn btn-sm btn-primary" data-act="apply-new" style="margin-left:auto">套用</button></div>` : ''}
+  /* 2026-12-05：拆成兩個分頁。「預約・住宿」＝VISIT JAPAN → FLIGHT & HOTEL → RESERVATIONS；「資訊・設定」＝顯示 → DATA → 雲端 → 緊急聯絡 */
+  const tab = ui.infoTab === 'set' ? 'set' : 'book';
+  $$('#quickNav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const banner = store.get(K.trip, null) && storedVer < DATA_VER ? `<div class="update-banner"><span>行程預設資料有新版本</span><button class="btn btn-sm btn-primary" data-act="apply-new" style="margin-left:auto">套用</button></div>` : '';
+  /* 住宿只在上面那張卡；航班平常也只在卡裡，按「編輯」時才列出來改名稱和時間 */
+  const resRows = getList('res').filter(r => r.id !== 'hotel' && (edRes || r.icon !== 'flight'));
+  const book = () => `
+    <div class="sec-title">VISIT JAPAN</div>
+    ${foldHtml('vjw', 'Visit Japan Web QR', () => `<div class="qr-grid" id="qrGrid"><div class="qr-slot">載入中…</div><div class="qr-slot">載入中…</div></div>
+      <div class="btn-row"><a class="btn btn-ghost" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">VJW 官網</a></div>
+      <div class="small muted" style="margin-top:8px">🔒 QR 截圖存在手機；雲端上傳時一併存到你的私人資料夾。入境時點一下全螢幕顯示。</div>`)}
 
-    <section class="info-sec" id="sec-visit">
-    <div class="sec-title">VISIT JAPAN WEB</div>
-    <div class="card">
-      <div class="card-title">入境 QR<span class="sp"></span><a class="btn btn-sm btn-ghost" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">VJW 官網</a></div>
-      <div class="qr-grid" id="qrGrid"><div class="qr-slot">載入中…</div><div class="qr-slot">載入中…</div></div>
-      <div class="small muted" style="margin-top:8px">🔒 QR 截圖只存在這支手機。入境時點一下全螢幕顯示。</div>
-    </div>
-    </section>
+    <div class="sec-title">FLIGHT &amp; HOTEL</div>
+    ${pinCardHtml()}
 
-    <section class="info-sec" id="sec-tax">
-    <div class="sec-title">TAX REFUND 退稅</div>
+    <div class="sec-row"><div class="sec-title">RESERVATIONS</div>${leToggle('res')}</div>
     <div class="card">
-      <div class="card-title">回程：KIX T1 4F，託運行李前完成</div>
-      <ol class="small" style="margin:8px 0 0 18px;line-height:1.8">
-        <li>結帳出示護照，先付含稅價，登記退款方式。同一店家同一天未稅滿 ¥5,000。</li>
-        <li>出境時用退稅機刷護照（12 台，B 櫃台與 E–F 櫃台附近），或用 Visit Japan Web 連機場專用 Wi-Fi（A–H 櫃台範圍；官方建議，退稅機可能排隊）。</li>
-        <li>綠燈：完成。紅燈：帶商品到海關檢查區。</li>
-        <li>以一張收據為單位：少一件，整張都不能確認。</li>
-        <li>食品、飲料、化妝品在日本用掉就不能確認；已用掉的向海關櫃台申報，不要刷機台。</li>
-        <li>購買隔天起 90 天內完成。退款方式依店家：銀行、信用卡、App 或出境地領現金。</li>
-      </ol>
-      <div class="small muted" style="margin-top:8px">2026-11-30 查日本觀光廳與大阪稅關；出發前再看一次官網。手續費依各業者。</div>
-      <div class="btn-row"><a class="btn btn-ghost" href="https://www.customs.go.jp/osaka/about/images/kix_tax%20refund_en.pdf" target="_blank" rel="noopener">關西機場官方指南</a><a class="btn btn-ghost" href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">觀光廳說明</a></div>
-    </div>
-    </section>
-
-    <section class="info-sec" id="sec-map">
-    <div class="sec-title">MAP</div>
-    <div class="card">
-      ${MAP_EMBED_RE.test(mapCfg.embed || '') ? `<iframe class="map-frame" src="${esc(mapCfg.embed)}" loading="lazy" title="地圖"></iframe>` : ''}
-      <div class="btn-row">
-        ${safeUrl(mapCfg.link) ? `<a class="btn btn-primary" href="${esc(mapCfg.link)}" target="_blank" rel="noopener">⭐ 我的 Google Maps 清單</a>` : ''}
-        <a class="btn" href="${mapUrl(HOTEL.map)}" target="_blank" rel="noopener">${ic('hotel')} 飯店位置</a>
-        <button class="btn btn-ghost" data-act="map-cfg">${ic('gear')} 設定地圖連結</button>
-      </div>
-    </div>
-    </section>
-
-    <section class="info-sec" id="sec-emg">
-    <div class="sec-row"><div class="sec-title">EMERGENCY</div>${leToggle('emg')}</div>
-    <div class="card">
+      <div class="note small" style="margin-bottom:6px">🔒 確認號和私人備註不會放上公開網站。點一下預約就能看、改、複製確認號。</div>
+      ${resRows.map(r => edRes
+        ? `<div class="le-row"><span class="grow"><div class="ttl">${esc(r.name)}</div><div class="small muted">${esc(r.when || '')}</div></span>${leTools('res', r.id)}</div>`
+        : `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(r.when || '')}</div></span><span class="st-pill st-${esc(resStatus(r))}">${esc(resStatus(r))}</span></button>`).join('')}
+      ${edRes ? leAdd('res', { status: '未訂', icon: 'ticket' }) : ''}
+    </div>`;
+  const emgBody = () => `
       ${getList('emg').map(c => edEmg
         ? `<div class="le-row"><span style="font-size:22px;width:30px;text-align:center">${esc(c.icon || '☎️')}</span><span class="grow"><div class="ttl">${esc(c.name)}</div><div class="small muted">${esc(c.num)}</div></span>${leTools('emg', c.id)}</div>`
         : `<a class="tel" href="${telHref(c.num)}"><span class="ico">${esc(c.icon || '☎️')}</span><span class="grow"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.sub || '')}</div></span><span class="num">${esc(c.num)}</span></a>`).join('')}
       ${edEmg ? leAdd('emg') : ''}
       ${contacts.map(c => `<div class="tel"><span class="ico">👤</span><a class="grow" href="${telHref(c.num)}" style="text-decoration:none"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.num)}</div></a><button class="x-btn" data-delcontact="${esc(c.id)}" aria-label="刪除">✕</button></div>`).join('')}
       <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="add-contact">＋ 加個人聯絡人（信用卡掛失、保險…）</button>
-        <button class="btn btn-red btn-sm" data-act="help-card">🆘 求救日語卡</button></div>
-    </div>
-    </section>
+        <button class="btn btn-red btn-sm" data-act="help-card">🆘 求救日語卡</button></div>`;
+  const settings = () => `
+    <div class="sec-title">顯示設定</div>
+    ${foldHtml('disp', '字體大小・深淺色', () => `<div class="btn-row" style="margin-top:0">
+        <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 改回淺色' : '🌙 深色模式'}</button>
+        <button class="btn" data-act="disp-font">🔠 字級：${FONT_LABELS[disp.fs] || FONT_LABELS[0]}</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">只改這支手機的顯示。字級按一下換一段：標準 → 大 → 特大。</div>`)}
 
-    <section class="info-sec" id="sec-hotel">
-    <div class="sec-title">HOTEL</div>
-    ${pinCardHtml()}
-    <div class="card"><button class="hotel-bar" data-act="hotel"><span class="ico">${ic('hotel')}</span><span class="grow"><div class="nm">${esc(HOTEL.name)}</div><div class="muted small">${esc(HOTEL.addr)}</div></span><span class="chev">›</span></button></div>
-    </section>
-
-    <section class="info-sec" id="sec-res">
-    <div class="sec-row"><div class="sec-title">RESERVATIONS</div>${leToggle('res')}</div>
-    <div class="card">
-      <div class="note small" style="margin-bottom:6px">🔒 確認號和私人備註只存在這支手機。點一下預約就能看、改、複製確認號。</div>
-      ${getList('res').map(r => edRes
-        ? `<div class="le-row"><span class="grow"><div class="ttl">${esc(r.name)}</div><div class="small muted">${esc(r.when || '')}</div></span>${leTools('res', r.id)}</div>`
-        : `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(r.when || '')}</div></span><span class="st-pill st-${esc(resStatus(r))}">${esc(resStatus(r))}</span></button>`).join('')}
-      ${edRes ? leAdd('res', { status: '未訂', icon: 'ticket' }) : ''}
-    </div>
-    </section>
-
-    <section class="info-sec" id="sec-data">
     <div class="sec-title">DATA & OFFLINE</div>
     <div class="card">
       <div class="status-list" id="offStatus"><div><span>App 離線快取</span><span>檢查中…</span></div></div>
@@ -3508,8 +3543,9 @@ function renderInfo() {
         <button class="btn btn-danger" data-act="reset">重置 APP</button>
       </div>
     </div>
+
+    <div class="sec-title">雲端同步</div>
     <div class="card">
-      <div class="card-title">雲端同步</div>
       <div class="btn-row" style="margin-top:0">
         <button class="btn btn-primary" data-act="cloud-up">☁️ 上傳</button>
         <button class="btn btn-primary" data-act="cloud-apply">⬇️ 套用雲端版本</button>
@@ -3517,20 +3553,14 @@ function renderInfo() {
       </div>
       <div class="small muted" style="margin-top:8px">${esc(cloudStatus())}</div>
     </div>
-    <div class="card">
-      <div class="card-title">顯示設定</div>
-      <div class="btn-row" style="margin-top:0">
-        <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 改回淺色' : '🌙 深色模式'}</button>
-        <button class="btn" data-act="disp-font">🔠 字級：${FONT_LABELS[disp.fs] || FONT_LABELS[0]}</button>
-      </div>
-      <div class="small muted" style="margin-top:8px">只改這支手機的顯示。字級按一下換一段：標準 → 大 → 特大。</div>
-    </div>
-    </section>`;
 
+    <div style="margin-top:24px">${foldHtml('emg', '🚨 緊急聯絡 EMERGENCY', emgBody, { tool: leToggle('emg') })}</div>`;
+  v.innerHTML = banner + (tab === 'set' ? settings() : book());
   renderQr();
   renderOfflineStatus();
 
   v.onclick = async e => {
+    if (foldClick(e, renderInfo)) return;
     if (await listClick(e, renderInfo)) return;
     const cp = e.target.closest('[data-copy]');
     if (cp) return copyText(cp.dataset.copy);
@@ -3547,12 +3577,12 @@ function renderInfo() {
     const a = e.target.closest('[data-act]');
     if (!a) return;
     const act = a.dataset.act;
-    if (act === 'hotel') openHotel();
+    if (act === 'hotel') openHotel(false);
+    else if (act === 'hotel-taxi') showTaxiCard(getList('taxi')[0] || TAXI[0]);
     else if (act === 'help-card') openFullCard(() => `<span class="fc-badge ja">SOS</span><div class="fc-big ja">助けてください！</div>
       <div class="fc-sub ja">救急車を呼んでください。<br>警察を呼んでください。<br>中国語か英語を話せる人はいますか？</div>
       <p class="fc-zh">救命！請叫救護車／警察。有會說中文或英文的人嗎？</p>`);
     else if (act === 'add-contact') openContactEditor();
-    else if (act === 'map-cfg') openMapCfg();
     else if (act === 'export') exportBackup();
     else if (act === 'import') importBackup();
     else if (act === 'paste-import') openPasteImport();
@@ -3580,20 +3610,54 @@ function renderInfo() {
   };
 }
 
-/* 舊版釘選卡（6C）：航班直接讀預約清單，改了預約這裡跟著變；地址點一下複製給司機 */
+/* 住宿資料只有一份：預設值寫在程式，改過的存 ox26.hotel */
+/* 入住、退房時間只在 Check-In／Check-Out 那兩欄，不另列，避免同一件事要改兩次 */
+const HOTEL_ROWS = ['訂房平台', '交通', '房型', '櫃台受理', '早餐', '付款', '寄放行李'];
+function hotelInfo() {
+  const item = getList('res').find(r => r.id === 'hotel') || {};
+  const rows = Object.fromEntries(HOTEL.rows);
+  const base = { name: item.name || HOTEL.name, addr: HOTEL.addr, phone: HOTEL.phone, checkIn: HOTEL.checkIn, checkOut: HOTEL.checkOut, tip: HOTEL.tip };
+  HOTEL_ROWS.forEach(k => { base[k] = rows[k] || ''; });
+  base['訂房平台'] = (item.how || '').split('｜')[0];
+  base['櫃台受理'] = '到 23:00';
+  return Object.assign(base, store.get(K.hotel, {}));
+}
+function openHotelEditor(done) {
+  const h = hotelInfo();
+  const fields = [['name', '飯店名稱（日文）'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'Check-In'], ['checkOut', 'Check-Out'],
+    ...HOTEL_ROWS.map(k => [k, k]), ['tip', '提醒']];
+  openSheet('編輯住宿資料', `<form id="htForm">${fields.map(([k, l]) => `<label class="field"><span>${l}</span>${k === 'tip' || k === '交通' ? `<textarea name="${k}">${esc(h[k])}</textarea>` : `<input name="${k}" value="${esc(h[k])}">`}</label>`).join('')}
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="cancel">取消</button><button class="btn btn-primary">儲存</button></div></form>`, (body, entry) => {
+    $('[data-a=cancel]', body).onclick = () => closeSheet(entry);
+    $('#htForm', body).onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const out = Object.fromEntries(fields.map(([k]) => [k, String(fd.get(k) || '').trim()]));
+      if (!out.name) return toast('飯店名稱不能空白');
+      store.set(K.hotel, out);
+      /* 憑證畫面和行程卡用的是預約清單裡的名稱，一起改 */
+      const list = getList('res'), item = list.find(r => r.id === 'hotel');
+      if (item && item.name !== out.name) { item.name = out.name; saveList('res', list); }
+      closeSheet(entry);
+      done();
+    };
+  });
+}
+/* FLIGHT & HOTEL 卡：航班讀預約清單，住宿讀 hotelInfo()；地址、地圖、撥打各只出現一次 */
 function pinCardHtml() {
   const local = store.get(K.res, {});
   const conf = id => { const c = (local[id] || {}).conf; return typeof c === 'string' && c ? `<button class="pin-conf" data-copy="${esc(c)}">代號 ${esc(c)}　複製</button>` : ''; };
+  const h = hotelInfo();
   const flights = getList('res').filter(r => r.icon === 'flight').map(r => {
     const m = /^(去程|回程)\s*(.*)$/.exec(r.name);
-    return `<div class="pin-row"><span class="pin-k">✈️ ${m ? m[1] : '航班'}</span><span class="pin-v">${esc(m ? m[2] : r.name)}<small>${esc(r.when || '')}</small>${conf(r.id)}</span></div>`;
+    return `<div class="pin-row"><span class="pin-k">✈️ ${m ? m[1] : '航班'}</span><span class="pin-v">${esc(m ? m[2] : r.name)}<small>${esc(r.when || '')}</small>${conf(r.id)}<button class="pin-more" data-res="${esc(r.id)}">狀態・憑證・備註 ›</button></span></div>`;
   }).join('');
   return `<div class="pin-card">
-    <div class="pin-head">📌 重要資訊・釘選</div>
     ${flights}${flights ? '<div class="pin-dv"></div>' : ''}
-    <div class="pin-row"><span class="pin-k">🏨 飯店</span><span class="pin-v ja">${esc(HOTEL.name)}<small>${esc(HOTEL.inOut)}</small>${conf('hotel')}</span></div>
-    <button class="pin-addr ja" data-copy="${esc(HOTEL.addr + ' ' + HOTEL.name)}">${esc(HOTEL.addr)}<span class="cp">複製</span><small>點一下複製日文地址給計程車司機</small></button>
-    <div class="pin-row"><span class="pin-k">☎ 飯店</span><span class="pin-v"><button class="pin-tel" data-copy="${esc(HOTEL.phone)}">${esc(HOTEL.phone)}　複製</button><a class="pin-call" href="${telHref(HOTEL.phone)}">撥打</a></span></div>
+    <div class="pin-row"><span class="pin-k">🏨 住宿</span><span class="pin-v ja">${esc(h.name)}<small>Check-In ${esc(h.checkIn)}　／　Check-Out ${esc(h.checkOut)}</small>${conf('hotel')}</span></div>
+    <button class="pin-addr ja" data-copy="${esc(h.addr + ' ' + h.name)}">${esc(h.addr)}<span class="cp">複製</span></button>
+    <div class="pin-acts"><button data-act="hotel-taxi">🚕 給司機看</button><a href="${mapUrl(h.name)}" target="_blank" rel="noopener">🗺️ 地圖</a><a href="${telHref(h.phone)}">📞 撥打</a></div>
+    <button class="pin-full" data-act="hotel">房型・早餐・付款・憑證・備註（可編輯） ›</button>
   </div>`;
 }
 
@@ -3717,61 +3781,54 @@ function openProofFolder() {
 
 /* 預約小視窗：狀態、確認號（可改、可複製）、憑證照片、私人備註，改了就存在手機 */
 /* 飯店再確認信（5B）：姓名、平台、房型自己填，確認號用上面那一格；日期與人數照這趟行程 */
-function hotelMailHtml(loc) {
-  const f = (k, label, ph) => `<label class="field"><span>${label}</span><input data-mf="${k}" value="${esc(loc[k] || '')}" placeholder="${ph}" autocomplete="off"></label>`;
-  return `<div class="field" style="margin-top:14px"><span>✉️ 再確認信（只複製，不會寄出）</span></div>
-    ${f('guest', '訂房人英文姓名', '照訂單填')}${f('via', '訂房平台（直接向飯店訂可空）', '例：Booking.com')}${f('room', '房型（可空）', '照訂單填')}
-    <div class="btn-row"><button type="button" class="btn btn-ghost" data-mail="ja">複製日文信</button><button type="button" class="btn btn-ghost" data-mail="en">複製英文信</button></div>`;
-}
-function hotelMailText(lang, d) {
-  const name = d.guest || '【英文姓名】', no = d.conf || '【訂房編號】';
-  const lines = arr => arr.filter(x => x !== null).join('\n');
-  if (lang === 'ja') return lines([
-    `件名：宿泊予約確認のお願い（${name}）`, '', 'ご予約担当者様', '', 'お世話になっております。',
-    d.via ? `${d.via}を通じて、貴館の宿泊予約をいたしました。` : '貴館の宿泊予約をいたしました。',
-    '下記の予約内容に相違がないか、ご確認いただけますでしょうか。', '',
-    `予約番号：${no}`, `宿泊者名：${name}`, 'チェックイン日：2026年12月24日', 'チェックアウト日：2026年12月27日',
-    d.room ? `部屋タイプ：${d.room}` : null, '部屋数：1室', '人数：大人2名', '',
-    'お忙しいところ恐れ入りますが、ご返信のほどよろしくお願いいたします。', '', name]);
-  return lines([
-    `Subject: Reservation Confirmation Request - ${name}`, '', 'Dear Reservations Team,', '',
-    d.via ? `I made a reservation at your hotel through ${d.via}.` : 'I made a reservation at your hotel.',
-    'Could you please confirm that the following details are correct?', '',
-    `Booking number: ${no}`, `Guest name: ${name}`, 'Check-in date: 2026-12-24', 'Check-out date: 2026-12-27',
-    d.room ? `Room type: ${d.room}` : null, 'Number of rooms: 1', 'Adults: 2', '',
-    'Thank you for your help. I look forward to your reply.', '', 'Best regards,', name]);
-}
-function bindHotelMail(body, save) {
-  body.querySelectorAll('[data-mf]').forEach(el => el.oninput = () => save({ [el.dataset.mf]: el.value.trim() }));
-  body.querySelectorAll('[data-mail]').forEach(el => el.onclick = () => {
-    const d = {};
-    body.querySelectorAll('[data-mf]').forEach(i => d[i.dataset.mf] = i.value.trim());
-    d.conf = $('#rdConf', body).value.trim();
-    copyText(hotelMailText(el.dataset.mail, d));
+/* 私人備註大視窗：按「儲存」才寫入；改過再按取消、✕ 或背景會先問 */
+function openNoteEditor(value, onSave) {
+  openSheet('私人備註', `<textarea class="big-text" id="noteText">${esc(value)}</textarea>
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="no">取消</button><button type="button" class="btn btn-primary" data-a="ok">儲存</button></div>`, (body, entry) => {
+    const ta = $('#noteText', body);
+    const leave = async () => { if (ta.value === value || await askConfirm('放棄修改？', '放棄')) closeSheet(entry); };
+    entry.bd.onclick = leave;
+    $('.sheet-close', entry.sh).onclick = leave;
+    setTimeout(() => ta.focus(), 260);
+    body.onclick = e => {
+      const a = e.target.closest('[data-a]');
+      if (!a) return;
+      if (a.dataset.a === 'no') return leave();
+      onSave(ta.value);
+      closeSheet(entry);
+      toast('備註已儲存');
+    };
   });
 }
-function openResDetail(id) {
-  const r = getList('res').find(x => x.id === id);
+
+function openResDetail(id, hotelActions = true) {
+  const isHotel = id === 'hotel';
+  const h = isHotel ? hotelInfo() : null;
+  const r = getList('res').find(x => x.id === id) || (isHotel ? { name: h.name, status: '已訂' } : null);
   if (!r) return;
   const loc = store.get(K.res, {})[id] || {};
   const status = RES_STATUSES.includes(loc.status) ? loc.status : r.status;
-  openSheet(r.name, `
-    ${r.when ? `<div class="det-sub">${esc(r.when)}</div>` : ''}
-    ${r.how ? `<div class="small" style="margin-top:6px;color:var(--ink-2)">${esc(r.how)}</div>` : ''}
+  openSheet(isHotel ? '住宿' : r.name, `
+    ${isHotel ? `<div class="det-title ja">${esc(h.name)}</div>
+      <div class="det-sub">${esc(HOTEL.zh)}</div>
+      <dl class="kv" style="margin-top:12px">${HOTEL_ROWS.filter(k => h[k]).map(k => `<dt>${k}</dt><dd>${esc(h[k])}</dd>`).join('')}</dl>
+      ${h.tip ? `<div class="note" style="margin-top:12px">${esc(h.tip)}</div>` : ''}
+      <div class="btn-row"><button type="button" class="btn" data-a="edithotel">${ic('edit')} 編輯住宿資料</button>${HOTEL.url ? `<a class="btn btn-ghost" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網</a>` : ''}</div>
+      ${hotelActions ? `<div class="btn-row pair"><button type="button" class="btn" data-a="taxi">${ic('taxi')} 給司機看</button><a class="btn" href="${mapUrl(h.name)}" target="_blank" rel="noopener">${ic('map')} 地圖</a><a class="btn" href="${telHref(h.phone)}">${ic('phone')} 撥打</a></div>` : ''}`
+    : `${r.when ? `<div class="det-sub">${esc(r.when)}</div>` : ''}
+    ${r.how ? `<div class="small" style="margin-top:6px;color:var(--ink-2)">${esc(r.how)}</div>` : ''}`}
     <label class="field" style="margin-top:14px"><span>狀態</span><select id="rdStatus">${RES_STATUSES.map(s => `<option ${s === status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
     <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
-    <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="只存在這支手機">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
-    <label class="field"><span>私人備註（座位、訂位人…）</span><textarea id="rdNote" placeholder="只存在這支手機">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>
-    <div class="small muted">🔒 只存在這支手機，改了就自動存。</div>
-    ${id === 'hotel' ? hotelMailHtml(loc) : ''}
-    ${r.url || r.phone ? `<div class="btn-row">${r.url ? `<a class="btn btn-ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} 預約頁</a>` : ''}${r.phone ? `<a class="btn btn-ghost" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}</div>` : ''}`, body => {
+    <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
+    <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>
+    <div class="small muted">🔒 私人備註按「儲存」才會存，其他欄位改了就自動存。不會放上公開網站。</div>
+    ${!isHotel && (r.url || r.phone) ? `<div class="btn-row">${r.url ? `<a class="btn btn-ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} 預約頁</a>` : ''}${r.phone ? `<a class="btn btn-ghost" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}</div>` : ''}`, body => {
     const save = patch => { const all = store.get(K.res, {}); all[id] = Object.assign(all[id] || {}, patch); store.set(K.res, all); };
     $('#rdStatus', body).onchange = e => { save({ status: e.target.value }); refreshBehind(); toast('已更新狀態'); };
     $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
-    $('#rdNote', body).oninput = e => save({ note: e.target.value });
+    $('#rdNote', body).onclick = e => openNoteEditor(e.target.value, v => { e.target.value = v; save({ note: v }); refreshBehind(); });
     $('#rdCard', body).oninput = e => { save({ card: e.target.value.trim() }); refreshBehind(); };
-    if (id === 'hotel') bindHotelMail(body, save);
     const drawProofs = async () => {
       const arr = await getProofs(id);
       $('#rdProofs', body).innerHTML = arr.map(p => `<button type="button" class="pf-th" data-pid="${esc(p.pid)}"><img src="${imgSrc(p.dataUrl)}" alt="憑證"></button>`).join('') +
@@ -3779,6 +3836,10 @@ function openResDetail(id) {
     };
     drawProofs();
     body.onclick = async e => {
+      if (e.target.closest('[data-a=taxi]')) return showTaxiCard(getList('taxi')[0] || TAXI[0]);
+      if (e.target.closest('[data-a=edithotel]')) {
+        return openHotelEditor(() => { closeAllSheets(); refreshBehind(); openResDetail('hotel', hotelActions); });
+      }
       if (e.target.closest('[data-a=copy]')) {
         const val = $('#rdConf', body).value.trim();
         return val ? copyText(val) : toast('還沒有填確認號');
@@ -3852,24 +3913,6 @@ function openContactEditor() {
       const list = store.get(K.contacts, []);
       list.push({ id: uid('c'), name: fd.get('name').trim(), num: fd.get('num').trim() });
       store.set(K.contacts, list);
-      closeSheet(entry);
-      renderInfo();
-    };
-  });
-}
-
-function openMapCfg() {
-  const cfg = store.get(K.map, { link: '', embed: '' });
-  openSheet('地圖設定', `<form id="mapForm">
-    <label class="field"><span>Google Maps 清單分享連結</span><input name="link" type="url" value="${esc(cfg.link)}" placeholder="https://maps.app.goo.gl/…"></label>
-    <label class="field"><span>內嵌地圖網址（My Maps「嵌入」的 src，可空）</span><input name="embed" type="url" value="${esc(cfg.embed)}" placeholder="https://www.google.com/maps/d/embed?mid=…"></label>
-    <button class="btn btn-primary btn-block">儲存</button></form>`, (body, entry) => {
-    $('#mapForm', body).onsubmit = e => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const embed = fd.get('embed').trim();
-      if (embed && !MAP_EMBED_RE.test(embed)) return toast('內嵌網址要是 Google Maps 的網址');
-      store.set(K.map, { link: fd.get('link').trim(), embed });
       closeSheet(entry);
       renderInfo();
     };
@@ -4031,9 +4074,11 @@ async function importBackup() {
 /* ---------- 雲端上傳／套用：透過自己部署的 Apps Script 存到自己的雲端硬碟 ----------
    網址和密語只存在這台裝置，不寫在原始碼裡。
    同步：行程、預約資料與憑證圖、主圖、各種清單；不同步：記帳、顯示設定、入境 QR、截圖 */
-const CLOUD_KEYS = [K.trip, K.tripVer, K.res, K.map, K.contacts, K.todo, K.check, K.rit, K.shows, K.usjSeen, K.med, K.packVer, K.taxVer];
+const CLOUD_KEYS = [K.trip, K.tripVer, K.res, K.map, K.contacts, K.todo, K.check, K.rit, K.shows, K.usjSeen, K.med, K.packVer, K.taxVer, K.hotel];
 const isCloudKey = k => CLOUD_KEYS.includes(k) || k.startsWith(LIST_KEY);
-const isCloudFile = k => /^(proof|hero|menu):/.test(k);
+const isCloudFile = k => /^(proof|hero|menu|vjw|map):/.test(k);
+/* 雲端版沒帶這幾類時保留手機原有的（舊版雲端檔沒有入境 QR、地圖截圖、菜單照片） */
+const isKeepFile = k => /^(menu|vjw|map):/.test(k);
 const CLOUD_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 let cloudBusy = false;
 let cloudChecking = false;
@@ -4096,7 +4141,8 @@ function cloudCount(resJson, files) {
   try { res = JSON.parse(resJson) || {}; } catch (e) { /* 沒有預約資料 */ }
   const codes = Object.values(res).filter(r => r && (r.conf || r.card)).length;
   const pics = files.reduce((n, [k, v]) => n + (k.startsWith('proof:') && Array.isArray(v) ? v.length : 0), 0);
-  return { codes, pics, text: `預約代號 ${codes} 筆、憑證圖 ${pics} 張` };
+  const others = files.filter(([k]) => /^(vjw|map):/.test(k)).length;
+  return { codes, pics, text: `預約代號 ${codes} 筆、憑證圖 ${pics} 張、入境 QR／地圖截圖 ${others} 張` };
 }
 
 async function cloudUpload() {
@@ -4140,7 +4186,7 @@ async function cloudApply(auto) {
     // 先寫入雲端的圖，再刪雲端沒有的：中途失敗時舊圖還在
     for (const [k, v] of files) await idb.set(k, v);
     const keep = new Set(files.map(([k]) => k));
-    for (const [k] of await idb.all()) if (isCloudFile(k) && !k.startsWith('menu:') && !keep.has(k)) await idb.del(k);
+    for (const [k] of await idb.all()) if (isCloudFile(k) && !isKeepFile(k) && !keep.has(k)) await idb.del(k);
     Object.keys(localStorage).filter(isCloudKey).forEach(k => localStorage.removeItem(k));
     Object.entries(data.ls).forEach(([k, v]) => { if (isCloudKey(k)) localStorage.setItem(k, v); });
     trip = loadTrip();
@@ -4214,11 +4260,23 @@ function init() {
   $$('.tab').forEach(t => { t.onclick = () => { closeAllSheets(); switchView(t.dataset.view); }; });
   $('#nowFab').onclick = scrollToNow;
   $('#quickNav').onclick = e => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    ui.infoTab = b.dataset.tab;
+    saveUi();
+    listEdit = null;
+    renderInfo();
+    window.scrollTo(0, 0);
+  };
+  $('#todoNav').onclick = e => {
     const b = e.target.closest('[data-jump]');
-    if (b) document.getElementById(b.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!b) return;
+    openFold.add(b.dataset.jump);
+    renderTodo();
+    document.getElementById('fold-' + b.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   /* 點最上面的標題回到頁面最上方 */
-  $('.topbar').addEventListener('click', e => { if (!e.target.closest('#quickNav')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('.topbar').addEventListener('click', e => { if (!e.target.closest('.quick-nav')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
   window.addEventListener('resize', setTopH);
   renderCountdown();
   updateTabDots();
