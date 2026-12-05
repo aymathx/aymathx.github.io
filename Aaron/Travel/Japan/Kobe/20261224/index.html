@@ -283,7 +283,6 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .pf-th.add small { display: block; font-size: 11px; margin-top: 3px; }
 .pf-name { font-size: 22px; font-weight: 800; line-height: 1.35; margin-top: 12px; color: #111; }
 .pf-when { font-size: 14px; color: #475569; margin-top: 2px; }
-.pf-conf { margin: 12px 0 2px; padding: 8px 12px; border-radius: 12px; background: #F1F5F9; text-align: center; font-family: var(--num); font-size: clamp(28px, 9vw, 40px); font-weight: 800; letter-spacing: .06em; color: #111; word-break: break-all; }
 .pf-img { margin-top: 10px; border-radius: 12px; background: #fff; }
 .pf-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 10px; font-family: var(--num); font-weight: 700; color: #475569; }
 .pf-nav button { width: 52px; height: 44px; border-radius: 12px; background: #E2E8F0; color: #1E293B; font-size: 26px; line-height: 1; }
@@ -3656,10 +3655,8 @@ async function showProofs(ids, startId, startPid, onChange) {
   const card = openFullCard(() => {
     const it = items[cur];
     const r = resList.find(x => x.id === it.id) || { name: '預約' };
-    const conf = (local[it.id] || {}).conf;
     return `<span class="fc-badge blue">🎫 預約憑證</span>
       <div class="pf-name">${esc(r.name)}</div>${r.when ? `<div class="pf-when">${esc(r.when)}</div>` : ''}
-      ${typeof conf === 'string' && conf ? `<div class="pf-conf">${esc(conf)}</div>` : ''}
       <img class="fc-img pf-img" src="${imgSrc(it.p.dataUrl)}" alt="">
       ${items.length > 1 ? `<div class="pf-nav"><button data-pf="prev" ${cur ? '' : 'disabled'} aria-label="上一張">‹</button><span>${cur + 1} / ${items.length}</span><button data-pf="next" ${cur < items.length - 1 ? '' : 'disabled'} aria-label="下一張">›</button></div>` : ''}
       <button class="btn btn-danger btn-block" data-pf="del" style="margin-top:14px">刪除這張</button>
