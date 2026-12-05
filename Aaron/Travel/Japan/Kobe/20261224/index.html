@@ -2256,6 +2256,7 @@ function openEventDetail(day, id) {
     ${resLocal.card ? `<div class="det-card">🔒 ${esc(resLocal.card)}</div>` : ''}
     ${e.wasTitle ? `<div class="det-was">☔ 雨天備案，原本是「${esc(e.wasTitle)}」；切回晴天行程就會換回來。</div>` : ''}
     ${pf ? `<button class="btn btn-primary btn-block" data-act="proof" style="margin-top:10px">🎫 出示 QR／憑證（${pf} 張）</button>` : ''}
+    ${e.res === 'ishidaya' ? '<button class="btn btn-primary btn-block" data-act="shopmenu" style="margin-top:10px">📖 看菜單（附照片）</button>' : ''}
     ${rows.length ? `<div class="det-rows">${rows.join('')}</div>` : ''}
     ${e.desc ? `<div class="det-desc det-ev">${esc(e.desc)}</div>` : ''}
     <div class="btn-row">
@@ -2274,11 +2275,29 @@ function openEventDetail(day, id) {
       if (a.dataset.act === 'redline') openRedLine();
       else if (a.dataset.act === 'menu') openMenuHelper();
       else if (a.dataset.act === 'proof') showProofs([pid], pid);
+      else if (a.dataset.act === 'shopmenu') openShopMenu();
       else if (a.dataset.act === 'edit') { closeSheet(entry); openEventEditor(day, raw); }
       else if (a.dataset.act === 'del') { if (await deleteEvent(day, e.id)) closeSheet(entry); }
     };
   });
 }
+
+/* 店家菜單是獨立的 menu.html（改菜單只改那個檔），用滿版視窗開；照片由菜單頁自己從手機儲存讀 */
+function openShopMenu() {
+  const box = document.createElement('div');
+  box.id = 'shop-menu';
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#EFF6FF;padding-top:env(safe-area-inset-top)';
+  box.innerHTML = '<iframe src="menu.html" title="菜單" style="width:100%;height:100%;border:0"></iframe>';
+  const done = ev => {
+    if (ev.origin !== location.origin || ev.data !== 'menu-close') return;
+    removeEventListener('message', done);
+    box.remove();
+  };
+  addEventListener('message', done);
+  document.body.appendChild(box);
+}
+// 開 APP 時先抓一次菜單，讓離線快取裡有它
+if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => fetch('menu.html')).catch(() => {});
 
 function openEventEditor(day, e) {
   const isNew = !e;
@@ -4017,7 +4036,7 @@ async function importBackup() {
    同步：行程、預約資料與憑證圖、主圖、各種清單；不同步：記帳、顯示設定、入境 QR、截圖 */
 const CLOUD_KEYS = [K.trip, K.tripVer, K.res, K.map, K.contacts, K.todo, K.check, K.rit, K.shows, K.usjSeen, K.med, K.packVer, K.taxVer];
 const isCloudKey = k => CLOUD_KEYS.includes(k) || k.startsWith(LIST_KEY);
-const isCloudFile = k => /^(proof|hero):/.test(k);
+const isCloudFile = k => /^(proof|hero|menu):/.test(k);
 const CLOUD_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 let cloudBusy = false;
 let cloudChecking = false;
@@ -4124,7 +4143,7 @@ async function cloudApply(auto) {
     // 先寫入雲端的圖，再刪雲端沒有的：中途失敗時舊圖還在
     for (const [k, v] of files) await idb.set(k, v);
     const keep = new Set(files.map(([k]) => k));
-    for (const [k] of await idb.all()) if (isCloudFile(k) && !keep.has(k)) await idb.del(k);
+    for (const [k] of await idb.all()) if (isCloudFile(k) && !k.startsWith('menu:') && !keep.has(k)) await idb.del(k);
     Object.keys(localStorage).filter(isCloudKey).forEach(k => localStorage.removeItem(k));
     Object.entries(data.ls).forEach(([k, v]) => { if (isCloudKey(k)) localStorage.setItem(k, v); });
     trip = loadTrip();
