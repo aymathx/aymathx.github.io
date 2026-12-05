@@ -230,7 +230,7 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .ev-type svg { width: 13px; height: 13px; color: #94A3B8; }
 .ev-type .ok { font-family: var(--sans); letter-spacing: 0; color: #16A34A; }
 .ev-type .wn { font-family: var(--sans); letter-spacing: 0; color: var(--red); }
-.ev-sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ev-sub { font-size: 13px; color: var(--text); margin-top: 3px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ev-warn { font-size: 13px; font-weight: 700; color: var(--red); margin-top: 4px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ev-card, .det-card { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-top: 4px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .det-card { font-size: 14.5px; margin-top: 8px; }
@@ -611,6 +611,9 @@ html.dark .fullcard .btn-ghost { background: #fff; }
 .det-rows > div { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; align-items: center; }
 .det-rows > div:first-child { border-top: 0; }
 .det-rows .k { width: 22px; text-align: center; flex: none; color: var(--blue); }
+.det-sub.det-ev, #evForm textarea[name="sub"] { color: var(--text); }
+.det-desc.det-ev, #evForm textarea[name="desc"] { color: #0F766E; }
+html.dark .det-desc.det-ev, html.dark #evForm textarea[name="desc"] { color: #5EEAD4; }
 .det-desc { margin-top: 12px; white-space: pre-wrap; font-size: 14.5px; }
 
 /* ---------- full-screen card ---------- */
@@ -2249,12 +2252,12 @@ function openEventDetail(day, id) {
     <div class="det-title">${esc(e.title)}</div>
     ${e.warn ? `<div class="warn">⚠️ ${esc(e.warn)}</div>` : ''}
     ${rainOn(day) && e.rainNote ? `<div class="warn">☔ ${esc(e.rainNote)}</div>` : ''}
-    ${e.sub ? `<div class="det-sub">${esc(e.sub)}</div>` : ''}
+    ${e.sub ? `<div class="det-sub det-ev">${esc(e.sub)}</div>` : ''}
     ${resLocal.card ? `<div class="det-card">🔒 ${esc(resLocal.card)}</div>` : ''}
     ${e.wasTitle ? `<div class="det-was">☔ 雨天備案，原本是「${esc(e.wasTitle)}」；切回晴天行程就會換回來。</div>` : ''}
     ${pf ? `<button class="btn btn-primary btn-block" data-act="proof" style="margin-top:10px">🎫 出示 QR／憑證（${pf} 張）</button>` : ''}
     ${rows.length ? `<div class="det-rows">${rows.join('')}</div>` : ''}
-    ${e.desc ? `<div class="det-desc">${esc(e.desc)}</div>` : ''}
+    ${e.desc ? `<div class="det-desc det-ev">${esc(e.desc)}</div>` : ''}
     <div class="btn-row">
       ${e.map || e.addr ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : ''}
       ${safeUrl(e.link) ? `<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">☁️ 雲端 QR</a>` : ''}
@@ -2291,7 +2294,7 @@ function openEventEditor(day, e) {
     <label class="field"><span>類型</span><select name="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${k === v.type ? 'selected' : ''}>${t.zh}（${t.en}）</option>`).join('')}</select></label>
     <label class="field"><span>標題</span><input name="title" value="${esc(v.title)}" required></label>
     <label class="field"><span>注意事項（紅字）</span><input name="warn" value="${esc(v.warn || '')}"></label>
-    <label class="field"><span>副標（Shift＋Enter 換行；手機直接按換行）</span><textarea name="sub" rows="3">${esc(v.sub || '')}</textarea></label>
+    <label class="field"><span>說明（點一下用大視窗編輯）</span><textarea name="sub" rows="4" class="tap-edit">${esc(v.sub || '')}</textarea></label>
     ${brOpts}
     <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>時間是推算的（標「預估」）</label>
     <label class="field"><span>時間顯示文字（可空，例如「自然醒」）</span><input name="label" value="${esc(v.label || '')}"></label>
@@ -2302,18 +2305,12 @@ function openEventEditor(day, e) {
     <label class="field"><span>官網／預約連結</span><input name="url" type="url" value="${esc(v.url || '')}"></label>
     <div class="field"><span>QR／憑證圖片（圖片或 PDF；存在這支裝置，沒網路也能看${v.res ? '；和「預約」裡的憑證是同一批' : ''}）</span><div class="pf-thumbs" id="evProofs"></div></div>
     <label class="field"><span>雲端連結（貼短網址，行程詳情會出現「☁️ 雲端 QR」按鈕）</span><input name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(v.link || '')}" placeholder="https://…"></label>
-    <label class="field"><span>說明（點一下用大視窗編輯）</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
+    <label class="field"><span>備註（點一下用大視窗編輯）</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="cancel">取消</button><button class="btn btn-primary">儲存</button></div>
   </form>`, (body, entry) => {
     const f = $('#evForm', body);
-    bindTextEditor(f.desc, '說明');
-    /* 電腦：Enter 儲存、Shift＋Enter 換行；觸控裝置的換行鍵照常換行。選字中的 Enter 不算 */
-    f.sub.onkeydown = ev => {
-      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && matchMedia('(pointer: fine)').matches) {
-        ev.preventDefault();
-        f.requestSubmit();
-      }
-    };
+    bindTextEditor(f.sub, '說明');
+    bindTextEditor(f.desc, '備註');
     /* 圖片先放在暫存清單，按「儲存」才寫進手機；按取消不會動到原本的圖 */
     let pics = [], picsDirty = false;
     const box = $('#evProofs', body);
@@ -4023,6 +4020,8 @@ const isCloudKey = k => CLOUD_KEYS.includes(k) || k.startsWith(LIST_KEY);
 const isCloudFile = k => /^(proof|hero):/.test(k);
 const CLOUD_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 let cloudBusy = false;
+let cloudChecking = false;
+let cloudCheckedAt = 0;
 
 const cloudTime = iso => new Date(iso).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 function deviceName() {
@@ -4032,7 +4031,9 @@ function deviceName() {
 function cloudStatus() {
   const c = store.get(K.cloud, {});
   if (!c.url) return '還沒設定：先按「雲端設定」，每台裝置輸入一次。';
-  return c.last || '已設定。改完按「上傳」，其他裝置按「套用雲端版本」。';
+  if (c.old) return '雲端程式是舊版，打開網頁不會自動檢查：請重新部署雲端程式。';
+  if (c.skip) return '雲端有還沒套用的版本：要更新請按「套用雲端版本」。';
+  return c.last || '已設定。改完按「上傳」，其他裝置打開網頁會詢問是否更新。';
 }
 async function cloudCall(action, data) {
   const { url, key } = store.get(K.cloud, {});
@@ -4045,9 +4046,32 @@ async function cloudCall(action, data) {
   if (!out.ok) throw new Error(out.error || '雲端回應錯誤');
   return out;
 }
-function cloudMark(text) {
-  store.set(K.cloud, Object.assign(store.get(K.cloud, {}), { last: text }));
+function cloudSave(patch) {
+  store.set(K.cloud, Object.assign(store.get(K.cloud, {}), patch));
   renderInfo();
+}
+
+/* 正在看 QR、開著小視窗或打字時，不跳出詢問 */
+const cloudInUse = () => !!(sheets.length || $('.fullcard') || document.activeElement?.matches('input, textarea, select'));
+
+/* 打開網頁（或切回來）時只問最新版本的檔名，有沒看過的新版才下載並詢問 */
+async function cloudAutoCheck() {
+  const cfg = store.get(K.cloud, {});
+  if (!cfg.url || cloudChecking || cloudBusy || !navigator.onLine || cloudInUse()) return;
+  if (Date.now() - cloudCheckedAt < 60e3) return;
+  cloudChecking = true;
+  cloudCheckedAt = Date.now();
+  try {
+    const { ver } = await cloudCall('latest');
+    const now = store.get(K.cloud, {});
+    if (now.old) cloudSave({ old: false });
+    // 查詢期間剛上傳或套用過（ver 變了）就不理這次結果
+    if (ver && now.ver === cfg.ver && ver !== now.ver && ver !== now.skip) await cloudApply(true);
+  } catch (e) {
+    if (e.message === '不認得的動作') cloudSave({ old: true });
+  } finally {
+    cloudChecking = false;
+  }
 }
 
 /* 兩個確認框都列出內容，空白裝置才不會不知不覺蓋掉別台的代號和圖（主圖不算） */
@@ -4073,7 +4097,7 @@ async function cloudUpload() {
     if ((!mine.codes || !mine.pics) && !(await askConfirm(`⚠️ 這台裝置只有${mine.text}。\n\n其他裝置套用這個版本後，這裡沒有的代號和圖片會被清掉。\n如果別台的資料比較完整，請按「取消」。\n\n還是要上傳？`, '仍要上傳'))) return;
     toast('上傳中…');
     const out = await cloudCall('upload', { app: APP_ID, kind: 'cloud', dataVer: DATA_VER, device: deviceName(), ls, files });
-    cloudMark(`上次上傳：${cloudTime(out.savedAt)}`);
+    cloudSave({ ver: out.ver, skip: '', old: !out.ver, last: `上次上傳：${cloudTime(out.savedAt)}` });
     toast('已上傳到雲端');
   } catch (e) {
     toast(e.message);
@@ -4082,19 +4106,21 @@ async function cloudUpload() {
   }
 }
 
-async function cloudApply() {
+async function cloudApply(auto) {
   if (cloudBusy) return;
   if (!store.get(K.cloud, {}).url) return openCloudCfg();
   cloudBusy = true;
-  toast('讀取雲端中…');
+  toast(auto ? '雲端有新版，讀取中…' : '讀取雲端中…');
   try {
-    const { data } = await cloudCall('download');
+    const { data, ver } = await cloudCall('download');
     if (!data || data.app !== APP_ID || !data.ls || !Array.isArray(data.files)) return toast('雲端檔案格式不對');
     const files = data.files.filter(([k]) => isCloudFile(k));
     const theirs = cloudCount(data.ls[K.res], files);
     const mine = cloudCount(localStorage.getItem(K.res), (await idb.all()).filter(([k]) => isCloudFile(k)));
     const less = theirs.codes < mine.codes || theirs.pics < mine.pics ? '⚠️ 雲端的代號或圖片比這台少，覆蓋後多出來的會被清掉。\n\n' : '';
-    if (!(await askConfirm(`是否覆蓋與更新？\n\n雲端版本：${cloudTime(data.savedAt)}，由 ${data.device || '其他裝置'} 上傳。\n雲端內容：${theirs.text}\n這台目前：${mine.text}\n\n${less}這台裝置的行程、預約資料與 QR、清單會被覆蓋；記帳不受影響。`, '確認覆蓋'))) return;
+    // 下載期間使用者開了別的畫面：這次先不打擾
+    if (auto && cloudInUse()) return;
+    if (!(await askConfirm(`是否覆蓋與更新？\n\n雲端版本：${cloudTime(data.savedAt)}，由 ${data.device || '其他裝置'} 上傳。\n雲端內容：${theirs.text}\n這台目前：${mine.text}\n\n${less}這台裝置的行程、預約資料與 QR、清單會被覆蓋；記帳不受影響。`, '確認覆蓋'))) return cloudSave({ skip: ver });
     // 先寫入雲端的圖，再刪雲端沒有的：中途失敗時舊圖還在
     for (const [k, v] of files) await idb.set(k, v);
     const keep = new Set(files.map(([k]) => k));
@@ -4102,11 +4128,12 @@ async function cloudApply() {
     Object.keys(localStorage).filter(isCloudKey).forEach(k => localStorage.removeItem(k));
     Object.entries(data.ls).forEach(([k, v]) => { if (isCloudKey(k)) localStorage.setItem(k, v); });
     trip = loadTrip();
-    store.set(K.cloud, Object.assign(store.get(K.cloud, {}), { last: `已套用 ${cloudTime(data.savedAt)} 的雲端版本` }));
+    store.set(K.cloud, Object.assign(store.get(K.cloud, {}), { ver, skip: '', old: !ver, last: `已套用 ${cloudTime(data.savedAt)} 的雲端版本` }));
     toast('已套用雲端版本');
     setTimeout(() => location.reload(), 600);
   } catch (e) {
     toast(e.message || '套用失敗');
+    if (auto) cloudCheckedAt = 0;
   } finally {
     cloudBusy = false;
   }
@@ -4129,6 +4156,8 @@ function openCloudCfg() {
       closeSheet(entry);
       renderInfo();
       toast('已儲存');
+      cloudCheckedAt = 0;
+      setTimeout(cloudAutoCheck, 400);
     };
   });
 }
@@ -4187,7 +4216,9 @@ function init() {
     updateTabDots();
     refreshNowHighlight();
     if (wakeLock === null && $('.fullcard')) keepAwake(true);
+    cloudAutoCheck();
   });
+  cloudAutoCheck();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
