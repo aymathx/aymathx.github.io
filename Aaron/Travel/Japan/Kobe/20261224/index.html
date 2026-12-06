@@ -506,10 +506,10 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .fold-card > .fold-body { margin-top: 12px; }
 .btn-row.pair { flex-wrap: nowrap; }
 .btn-row.pair .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
-.pin-more { display: block; margin-top: 4px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: underline; }
+.ev-go { margin-left: 6px; color: var(--blue); font-weight: 800; }
 .pin-acts { display: flex; gap: 8px; margin: 10px 0 8px; }
 .pin-acts > * { flex: 1; text-align: center; background: #fff; color: #233B7D; border-radius: 999px; padding: 8px 4px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.pin-full { display: block; width: 100%; color: #fff; font-weight: 700; font-size: 13.5px; padding: 8px 0; }
+.pin-go { flex: none; align-self: flex-start; width: 32px; height: 32px; margin: -4px -4px 0 0; border-radius: 50%; background: rgba(255, 255, 255, .2); color: #fff; font-size: 22px; font-weight: 700; line-height: 30px; text-align: center; }
 .hero-credit { position: absolute; top: 6px; right: 8px; z-index: 2; font-size: 9.5px; color: #fff; background: rgba(0, 0, 0, .45); border-radius: 6px; padding: 1px 6px; text-decoration: none; }
 .res-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 0; border-top: 1px solid var(--line); }
 .res-row:first-child { border-top: 0; }
@@ -543,9 +543,6 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .pin-v { flex: 1; min-width: 0; font-weight: 600; }
 .pin-v small { display: block; font-weight: 400; font-size: 12.5px; opacity: .85; }
 .pin-dv { height: 1px; background: rgba(255, 255, 255, .2); margin: 10px 0; }
-.pin-addr { display: block; width: 100%; text-align: left; background: rgba(255, 255, 255, .15); color: #fff; border-radius: 12px; padding: 10px 12px; margin: 2px 0 10px; font-size: 14.5px; font-weight: 600; }
-.pin-addr .cp { float: right; margin-left: 6px; background: rgba(255, 255, 255, .22); border-radius: 999px; padding: 1px 9px; font-size: 12px; }
-.pin-addr small { display: block; clear: both; margin-top: 3px; font-size: 11.5px; font-weight: 400; opacity: .8; }
 .pin-conf { display: inline-block; margin-top: 4px; background: rgba(255, 255, 255, .18); color: #fff; border-radius: 8px; padding: 2px 8px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; font-weight: 700; }
 .pin-tel { color: #fff; font-family: var(--num); font-weight: 700; }
 .pin-call { margin-left: 10px; background: #fff; color: #233B7D; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
@@ -2183,8 +2180,10 @@ function renderTimelineHtml(day, br) {
   if (n.date === day.date) evs.forEach((e, i) => { if (toMin(e.time) <= n.min) nowIdx = i; });
   const rain = rainOn(day);
   const local = store.get(K.res, {});
+  const flightIds = new Set(getList('res').filter(r => r.icon === 'flight').map(r => r.id));
   return evs.map((e, i) => {
     const t = TYPES[e.type] || TYPES.SIGHT;
+    const toWin = e.res === 'hotel' || flightIds.has(e.res);
     const cls = nowIdx < 0 ? '' : i < nowIdx ? 'past' : i === nowIdx ? 'now' : '';
     const pid = proofId(e);
     const pf = proofCount(pid, local);
@@ -2199,7 +2198,7 @@ function renderTimelineHtml(day, br) {
       <div class="ev-time">${esc(e.label || e.time)}${e.end ? `<small>–${esc(e.end)}</small>` : ''}${e.est ? '<small>約</small>' : ''}</div>
       <div class="ev-rail"><span class="ev-dot"></span></div>
       <div class="ev-body">
-        <div class="ev-title">${esc(e.title)}</div>
+        <div class="ev-title">${esc(e.title)}${toWin ? '<span class="ev-go">›</span>' : ''}</div>
         <div class="ev-type">${ic(e.icon || t.icon)} ${esc(t.en)}${e.booked ? ' <span class="ok">✓ 已訂</span>' : ''}${rainTag ? ` <span class="rain-tag">${rainTag}</span>` : ''}${pf ? ` <span class="pf-tag" data-proof="${esc(pid)}">🎫 憑證 ${pf}</span>` : ''}${cls === 'now' ? ' <span class="now-badge">NOW</span>' : ''}</div>
         ${e.warn ? `<div class="ev-warn">⚠ ${esc(e.warn)}</div>` : ''}
         ${e.sub ? `<div class="ev-sub">${esc(e.sub)}</div>` : ''}
@@ -2324,11 +2323,17 @@ function openEventDetail(day, id) {
   const raw = findEvent(day, id);
   if (!raw) return;
   const e = viewEv(day, raw);
+  /* 住宿、航班只有一個詳細視窗：時間軸卡點開就是它（卡片上只留幾點、要注意什麼） */
+  if (e.res === 'hotel') return openHotel();
+  if (e.res && (getList('res').find(r => r.id === e.res) || {}).icon === 'flight') return openResDetail(e.res);
   const pid = proofId(e);
   const pf = proofCount(pid);
   const t = TYPES[e.type] || TYPES.SIGHT;
   const resLocal = e.res ? (store.get(K.res, {})[e.res] || {}) : {};
   const isFood = ['FOOD', 'CAFE', 'RAMEN'].includes(e.type);
+  const hasMap = !!(e.map || e.addr);
+  const mapLow = hasMap && !!safeUrl(e.url) && !pf;   // 有官網才下移，和「官網／預約」同一列
+  const mapBtn = hasMap ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : '';
   const rows = [
     e.phone && `<div><span class="k">${ic('phone')}</span><a href="${telHref(e.phone)}" style="font-weight:700;color:var(--blue)">${esc(e.phone)}</a></div>`,
     e.hours && `<div><span class="k">${ic('clock')}</span><span>${esc(e.hours)}</span></div>`,
@@ -2346,13 +2351,13 @@ function openEventDetail(day, id) {
     ${e.sub ? `<div class="det-sub det-ev">${esc(e.sub)}</div>` : ''}
     ${resLocal.card ? `<div class="det-card">🔒 ${esc(resLocal.card)}</div>` : ''}
     ${e.wasTitle ? `<div class="det-was">☔ 雨天備案，原本是「${esc(e.wasTitle)}」；切回晴天行程就會換回來。</div>` : ''}
-    ${e.map || e.addr || pf ? `<div class="btn-row pair">${e.map || e.addr ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : ''}${pf ? `<button class="btn btn-primary" data-act="proof">🎫 出示 QR（${pf}）</button>` : ''}</div>` : ''}
+    ${(hasMap && !mapLow) || pf ? `<div class="btn-row pair">${hasMap && !mapLow ? mapBtn : ''}${pf ? `<button class="btn btn-primary" data-act="proof">🎫 出示 QR（${pf}）</button>` : ''}</div>` : ''}
     ${e.res === 'ishidaya' ? '<button class="btn btn-primary btn-block" data-act="shopmenu" style="margin-top:10px">📖 看菜單（附照片）</button>' : ''}
     ${rows.length ? `<div class="det-rows">${rows.join('')}</div>` : ''}
     ${e.desc ? `<div class="det-desc det-ev">${esc(e.desc)}</div>` : ''}
-    <div class="btn-row">
+    <div class="btn-row${mapLow && !e.link && !isFood ? ' pair' : ''}">
       ${safeUrl(e.link) ? `<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">☁️ 雲端 QR</a>` : ''}
-      ${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
+      ${mapLow ? mapBtn : ''}${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
       ${isFood ? `<button class="btn btn-red" data-act="redline">${ic('block')} 紅線卡</button><button class="btn" data-act="menu">${ic('food')} 菜單翻譯</button>` : ''}
     </div>
     <div class="btn-row"><button class="btn btn-ghost" data-act="edit">${ic('edit')} 編輯</button><button class="btn btn-danger" data-act="del">${ic('trash')} 刪除</button></div>`,
@@ -3626,9 +3631,11 @@ function openHotelEditor(done) {
   const h = hotelInfo();
   const fields = [['name', '飯店名稱（日文）'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'Check-In'], ['checkOut', 'Check-Out'],
     ...HOTEL_ROWS.map(k => [k, k]), ['tip', '提醒']];
-  openSheet('編輯住宿資料', `<form id="htForm">${fields.map(([k, l]) => `<label class="field"><span>${l}</span>${k === 'tip' || k === '交通' ? `<textarea name="${k}">${esc(h[k])}</textarea>` : `<input name="${k}" value="${esc(h[k])}">`}</label>`).join('')}
+  openSheet('編輯住宿資料', `<form id="htForm">${fields.map(([k, l]) => `<label class="field"><span>${l}</span>${k === 'tip' || k === '交通' ? `<textarea name="${k}" class="tap-edit" readonly placeholder="點一下輸入">${esc(h[k])}</textarea>` : `<input name="${k}" value="${esc(h[k])}">`}</label>`).join('')}
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="cancel">取消</button><button class="btn btn-primary">儲存</button></div></form>`, (body, entry) => {
     $('[data-a=cancel]', body).onclick = () => closeSheet(entry);
+    $$('textarea.tap-edit', body).forEach(t => t.onclick = () => openNoteEditor(t.value, v => { t.value = v; },
+      t.parentElement.querySelector('span').textContent, '已填入，按「儲存」才會寫入住宿資料'));
     $('#htForm', body).onsubmit = e => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -3646,18 +3653,16 @@ function openHotelEditor(done) {
 /* FLIGHT & HOTEL 卡：航班讀預約清單，住宿讀 hotelInfo()；地址、地圖、撥打各只出現一次 */
 function pinCardHtml() {
   const local = store.get(K.res, {});
-  const conf = id => { const c = (local[id] || {}).conf; return typeof c === 'string' && c ? `<button class="pin-conf" data-copy="${esc(c)}">代號 ${esc(c)}　複製</button>` : ''; };
+  const conf = id => { const c = (local[id] || {}).conf; return typeof c === 'string' && c ? `<span class="pin-conf">代號 ${esc(c)}</span>` : ''; };
   const h = hotelInfo();
   const flights = getList('res').filter(r => r.icon === 'flight').map(r => {
     const m = /^(去程|回程)\s*(.*)$/.exec(r.name);
-    return `<div class="pin-row"><span class="pin-k">✈️ ${m ? m[1] : '航班'}</span><span class="pin-v">${esc(m ? m[2] : r.name)}<small>${esc(r.when || '')}</small>${conf(r.id)}<button class="pin-more" data-res="${esc(r.id)}">狀態・憑證・備註 ›</button></span></div>`;
+    return `<div class="pin-row"><span class="pin-k">✈️ ${m ? m[1] : '航班'}</span><span class="pin-v">${esc(m ? m[2] : r.name)}<small>${esc(r.when || '')}</small>${conf(r.id)}</span><button class="pin-go" data-res="${esc(r.id)}" aria-label="航班詳細資料">›</button></div>`;
   }).join('');
   return `<div class="pin-card">
     ${flights}${flights ? '<div class="pin-dv"></div>' : ''}
-    <div class="pin-row"><span class="pin-k">🏨 住宿</span><span class="pin-v ja">${esc(h.name)}<small>Check-In ${esc(h.checkIn)}　／　Check-Out ${esc(h.checkOut)}</small>${conf('hotel')}</span></div>
-    <button class="pin-addr ja" data-copy="${esc(h.addr + ' ' + h.name)}">${esc(h.addr)}<span class="cp">複製</span></button>
+    <div class="pin-row"><span class="pin-k">🏨 住宿</span><span class="pin-v ja">${esc(h.name)}<small>Check-In ${esc(h.checkIn)}　／　Check-Out ${esc(h.checkOut)}</small>${conf('hotel')}</span><button class="pin-go" data-act="hotel" aria-label="住宿詳細資料">›</button></div>
     <div class="pin-acts"><button data-act="hotel-taxi">🚕 給司機看</button><a href="${mapUrl(h.name)}" target="_blank" rel="noopener">🗺️ 地圖</a><a href="${telHref(h.phone)}">📞 撥打</a></div>
-    <button class="pin-full" data-act="hotel">房型・早餐・付款・憑證・備註（可編輯） ›</button>
   </div>`;
 }
 
@@ -3782,8 +3787,8 @@ function openProofFolder() {
 /* 預約小視窗：狀態、確認號（可改、可複製）、憑證照片、私人備註，改了就存在手機 */
 /* 飯店再確認信（5B）：姓名、平台、房型自己填，確認號用上面那一格；日期與人數照這趟行程 */
 /* 私人備註大視窗：按「儲存」才寫入；改過再按取消、✕ 或背景會先問 */
-function openNoteEditor(value, onSave) {
-  openSheet('私人備註', `<textarea class="big-text" id="noteText">${esc(value)}</textarea>
+function openNoteEditor(value, onSave, title = '私人備註', msg = '備註已儲存') {
+  openSheet(title, `<textarea class="big-text" id="noteText">${esc(value)}</textarea>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="no">取消</button><button type="button" class="btn btn-primary" data-a="ok">儲存</button></div>`, (body, entry) => {
     const ta = $('#noteText', body);
     const leave = async () => { if (ta.value === value || await askConfirm('放棄修改？', '放棄')) closeSheet(entry); };
@@ -3796,7 +3801,7 @@ function openNoteEditor(value, onSave) {
       if (a.dataset.a === 'no') return leave();
       onSave(ta.value);
       closeSheet(entry);
-      toast('備註已儲存');
+      toast(msg);
     };
   });
 }
@@ -3811,18 +3816,21 @@ function openResDetail(id, hotelActions = true) {
   openSheet(isHotel ? '住宿' : r.name, `
     ${isHotel ? `<div class="det-title ja">${esc(h.name)}</div>
       <div class="det-sub">${esc(HOTEL.zh)}</div>
+      <dl class="kv" style="margin-top:12px"><dt>Check-In</dt><dd>${esc(h.checkIn)}</dd><dt>Check-Out</dt><dd>${esc(h.checkOut)}</dd><dt>地址</dt><dd class="ja">${esc(h.addr)}</dd></dl>
+      <div class="btn-row pair"><a class="btn btn-primary" href="${mapUrl(HOTEL.map || h.name)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>${HOTEL.url ? `<a class="btn" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}</div>
+      <div class="btn-row pair"><button type="button" class="btn" data-a="taxi">${ic('taxi')} 給司機看</button><a class="btn" href="${telHref(h.phone)}">${ic('phone')} 撥打</a></div>
       <dl class="kv" style="margin-top:12px">${HOTEL_ROWS.filter(k => h[k]).map(k => `<dt>${k}</dt><dd>${esc(h[k])}</dd>`).join('')}</dl>
-      ${h.tip ? `<div class="note" style="margin-top:12px">${esc(h.tip)}</div>` : ''}
-      <div class="btn-row"><button type="button" class="btn" data-a="edithotel">${ic('edit')} 編輯住宿資料</button>${HOTEL.url ? `<a class="btn btn-ghost" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網</a>` : ''}</div>
-      ${hotelActions ? `<div class="btn-row pair"><button type="button" class="btn" data-a="taxi">${ic('taxi')} 給司機看</button><a class="btn" href="${mapUrl(h.name)}" target="_blank" rel="noopener">${ic('map')} 地圖</a><a class="btn" href="${telHref(h.phone)}">${ic('phone')} 撥打</a></div>` : ''}`
+      ${h.tip ? `<div class="note" style="margin-top:12px">${esc(h.tip)}</div>` : ''}`
     : `${r.when ? `<div class="det-sub">${esc(r.when)}</div>` : ''}
     ${r.how ? `<div class="small" style="margin-top:6px;color:var(--ink-2)">${esc(r.how)}</div>` : ''}`}
+    ${isHotel ? `<button type="button" class="btn btn-block" data-a="foldedit" style="margin-top:14px">✎ 編輯：住宿資料・狀態・確認號・憑證・備註<span style="margin-left:auto">展開 ▾</span></button><div id="foldEdit" hidden><button type="button" class="btn btn-block" data-a="edithotel" style="margin-top:14px">${ic('edit')} 編輯住宿資料</button>` : '<div>'}
     <label class="field" style="margin-top:14px"><span>狀態</span><select id="rdStatus">${RES_STATUSES.map(s => `<option ${s === status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
     <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
     <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
     <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>
     <div class="small muted">🔒 私人備註按「儲存」才會存，其他欄位改了就自動存。不會放上公開網站。</div>
+    </div>
     ${!isHotel && (r.url || r.phone) ? `<div class="btn-row">${r.url ? `<a class="btn btn-ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} 預約頁</a>` : ''}${r.phone ? `<a class="btn btn-ghost" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}</div>` : ''}`, body => {
     const save = patch => { const all = store.get(K.res, {}); all[id] = Object.assign(all[id] || {}, patch); store.set(K.res, all); };
     $('#rdStatus', body).onchange = e => { save({ status: e.target.value }); refreshBehind(); toast('已更新狀態'); };
@@ -3836,6 +3844,8 @@ function openResDetail(id, hotelActions = true) {
     };
     drawProofs();
     body.onclick = async e => {
+      const ft = e.target.closest('[data-a=foldedit]');
+      if (ft) { const f = $('#foldEdit', body); f.hidden = !f.hidden; $('span', ft).textContent = f.hidden ? '展開 ▾' : '收合 ▴'; return; }
       if (e.target.closest('[data-a=taxi]')) return showTaxiCard(getList('taxi')[0] || TAXI[0]);
       if (e.target.closest('[data-a=edithotel]')) {
         return openHotelEditor(() => { closeAllSheets(); refreshBehind(); openResDetail('hotel', hotelActions); });
