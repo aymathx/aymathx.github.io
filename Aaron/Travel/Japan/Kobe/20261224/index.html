@@ -552,6 +552,8 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .rd-nm { font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1.35; }
 .rd-nm.big { font-family: var(--num, var(--sans)); font-size: 20px; }
 .rd-zh { font-size: 13px; opacity: .85; margin-top: 2px; }
+.rd-nmrow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.rd-nmrow .rd-zh { margin-top: 0; }
 .rd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .rd-tile { background: rgba(255, 255, 255, .14); border-radius: 12px; padding: 8px 12px; }
 .rd-tile small { display: block; font-size: 11.5px; opacity: .8; letter-spacing: .06em; }
@@ -3534,15 +3536,13 @@ function renderInfo() {
   const book = () => `
     <div class="sec-title">VISIT JAPAN</div>
     ${foldHtml('vjw', 'Visit Japan Web QR', () => `<div class="qr-grid" id="qrGrid"><div class="qr-slot">載入中…</div><div class="qr-slot">載入中…</div></div>
-      <div class="btn-row"><a class="btn btn-ghost" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">VJW 官網</a></div>
-      <div class="small muted" style="margin-top:8px">🔒 QR 截圖存在手機；雲端上傳時一併存到你的私人資料夾。入境時點一下全螢幕顯示。</div>`)}
+      <div class="btn-row"><a class="btn btn-ghost" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">VJW 官網</a></div>`)}
 
     <div class="sec-title">FLIGHT &amp; HOTEL</div>
     ${pinCardHtml()}
 
     <div class="sec-row"><div class="sec-title">RESERVATIONS</div>${leToggle('res')}</div>
     <div class="card">
-      <div class="note small" style="margin-bottom:6px">🔒 確認號和私人備註不會放上公開網站。點一下預約就能看、改、複製確認號。</div>
       ${resRows.map(r => edRes
         ? `<div class="le-row"><span class="grow"><div class="ttl">${esc(r.name)}</div><div class="small muted">${esc(r.when || '')}</div></span>${leTools('res', r.id)}</div>`
         : `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(r.when || '')}</div></span><span class="st-pill st-${esc(resStatus(r))}">${esc(resStatus(r))}</span></button>`).join('')}
@@ -3554,15 +3554,14 @@ function renderInfo() {
         : `<a class="tel" href="${telHref(c.num)}"><span class="ico">${esc(c.icon || '☎️')}</span><span class="grow"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.sub || '')}</div></span><span class="num">${esc(c.num)}</span></a>`).join('')}
       ${edEmg ? leAdd('emg') : ''}
       ${contacts.map(c => `<div class="tel"><span class="ico">👤</span><a class="grow" href="${telHref(c.num)}" style="text-decoration:none"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.num)}</div></a><button class="x-btn" data-delcontact="${esc(c.id)}" aria-label="刪除">✕</button></div>`).join('')}
-      <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="add-contact">＋ 加個人聯絡人（信用卡掛失、保險…）</button>
+      <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="add-contact">＋新增資訊卡</button>
         <button class="btn btn-red btn-sm" data-act="help-card">🆘 求救日語卡</button></div>`;
   const settings = () => `
     <div class="sec-title">顯示設定</div>
     ${foldHtml('disp', '字體大小・深淺色', () => `<div class="btn-row" style="margin-top:0">
         <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 改回淺色' : '🌙 深色模式'}</button>
         <button class="btn" data-act="disp-font">🔠 字級：${FONT_LABELS[disp.fs] || FONT_LABELS[0]}</button>
-      </div>
-      <div class="small muted" style="margin-top:8px">只改這支手機的顯示。字級按一下換一段：標準 → 大 → 特大。</div>`)}
+      </div>`)}
 
     <div class="sec-title">DATA & OFFLINE</div>
     <div class="card">
@@ -3828,7 +3827,7 @@ const hm = t => String(t).replace('：', ':');
 /* 視窗上半的深藍主卡：住宿＝名稱／Check-In、Out／地址；航班＝航班號／起飛、抵達／日期；其他預約＝名稱／時間 */
 function resHeroHtml(r, h, loc) {
   const code = typeof loc.conf === 'string' && loc.conf ? `<button type="button" class="pin-conf rd-conf" data-a="copyconf">代號 ${esc(loc.conf)}</button>` : '';
-  if (h) return `<div class="rd-hero"><div class="rd-nm ja">${esc(h.name)}</div><div class="rd-zh">${esc(HOTEL.zh)}</div>
+  if (h) return `<div class="rd-hero"><div class="rd-nmrow"><div class="rd-nm ja">${esc(h.name)}</div><div class="rd-zh">${esc(HOTEL.zh)}</div></div>
     <div class="rd-tiles"><div class="rd-tile"><small>CHECK-IN</small><b>${esc(hm(h.checkIn))}</b></div><div class="rd-tile"><small>CHECK-OUT</small><b>${esc(hm(h.checkOut))}</b></div></div>
     <div class="rd-addr ja"><span>📍</span><span>${esc(h.addr)}</span></div>${code}</div>`;
   const m = /^(去程|回程)\s*(.*)$/.exec(r.name), t = r.icon === 'flight' ? FLT_RE.exec(r.when || '') : null;
@@ -3875,7 +3874,7 @@ function openResDetail(id, hotelActions = true, editing = false) {
           ${r.phone ? `<a class="rd-b" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}`;
       }
       if (hasProof) acts += `<button type="button" class="rd-b" data-a="showproof">🎫 出示憑證</button>`;
-      body.innerHTML = `${resHeroHtml(r, h, loc)}${info}${note ? `<div class="note" style="margin-top:12px;white-space:pre-wrap">🔒 ${esc(note)}</div>` : ''}<div class="rd-acts">${acts}</div>`;
+      body.innerHTML = `${resHeroHtml(r, h, loc)}${info}${note ? `<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(note)}</div>` : ''}<div class="rd-acts">${acts}</div>`;
     }
 
     function drawEdit(h, r, loc, status) {
@@ -3885,9 +3884,7 @@ function openResDetail(id, hotelActions = true, editing = false) {
         <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
         <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
         <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
-        <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>
-        <div class="small muted">🔒 私人備註按「儲存」才會存，其他欄位改了就自動存。不會放上公開網站。</div>
-        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
+        <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
       $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
       $('#rdNote', body).onclick = e => openNoteEditor(e.target.value, v => { e.target.value = v; save({ note: v }); refreshBehind(); });
       $('#rdCard', body).oninput = e => { save({ card: e.target.value.trim() }); refreshBehind(); };
