@@ -554,6 +554,8 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(var(--safe-b) + 
 .rd-zh { font-size: 13px; opacity: .85; margin-top: 2px; }
 .rd-nmrow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
 .rd-nmrow .rd-zh { margin-top: 0; }
+.rd-nmrow.fl { align-items: center; }
+.rd-nmrow .rd-conf { margin-top: 0; }
 .rd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .rd-tile { background: rgba(255, 255, 255, .14); border-radius: 12px; padding: 8px 12px; }
 .rd-tile small { display: block; font-size: 11.5px; opacity: .8; letter-spacing: .06em; }
@@ -2000,9 +2002,9 @@ function renderDay(day) {
     </div>
     <div class="wx-head">
       <button class="wx-loc" data-act="wx-retry" aria-label="重新整理天氣">${ic('refresh')}<span>${esc(loc.en)}</span></button>
-      <span class="vbar"></span>
+      ${ui.editing ? `<span class="vbar"></span>
       <button class="ic-btn" data-act="edit-day" aria-label="編輯這天">${ic('edit')}</button>
-      <button class="ic-btn red" data-act="del-day" aria-label="刪除這天">${ic('trash')}</button>
+      <button class="ic-btn red" data-act="del-day" aria-label="刪除這天">${ic('trash')}</button>` : ''}
       <span class="sp"></span>
       <button class="ic-btn ${ui.editing ? 'on' : ''}" data-act="toggle-edit" aria-label="編輯模式">${ic('gear')}</button>
     </div>
@@ -3822,18 +3824,54 @@ function openNoteEditor(value, onSave, title = '私人備註', msg = '備註已�
   });
 }
 
-const FLT_RE = /^(\d+\/\d+（.）)\s*(.+?)\s(\d{1,2}[:：]\d{2})\s*→\s*(.+?)\s(\d{1,2}[:：]\d{2})$/;
+const FLT_RE = /^(\d+\/\d+(?:\s*[（(][^）)]*[）)])?)\s*(.+?)\s(\d{1,2}[:：]\d{2})\s*→\s*(.+?)\s(\d{1,2}[:：]\d{2})$/;
 const hm = t => String(t).replace('：', ':');
+const FLT_NAME_RE = /^(去程|回程)\s*(.*)$/;
+/* 航班資料表單：拆成標籤、航班、日期、起飛／抵達地點與時間、行李；存回預約清單的 name／when／how。
+   時間軸上連到這班飛機的行程卡說明也一起在這裡改 */
+const fltEvents = id => trip.days.flatMap(d => d.events.filter(e => e.res === id).map(e => ({ d, e })));
+function flightFormHtml(r) {
+  const m = FLT_NAME_RE.exec(r.name), t = FLT_RE.exec(r.when || '');
+  const v = { kick: m ? m[1] : '', flt: m ? m[2] : r.name, date: t ? t[1] : (r.when || ''), from: t ? t[2] : '', dep: t ? hm(t[3]) : '', to: t ? t[4] : '', arr: t ? hm(t[5]) : '', bag: r.how || '' };
+  const inp = (k, l, ph = '') => `<label class="field"><span>${l}</span><input name="${k}" value="${esc(v[k])}" placeholder="${ph}"></label>`;
+  return `<form id="flForm">
+    <div class="row2">${inp('kick', '標籤', '去程／回程')}${inp('date', '日期', '12/24（四）')}</div>
+    ${inp('flt', '航班', 'AirAsia AK 176')}
+    <div class="row2">${inp('from', '起飛地點', 'TPE T1')}${inp('dep', '起飛時間', '15:40')}</div>
+    <div class="row2">${inp('to', '抵達地點', 'KIX T1')}${inp('arr', '抵達時間', '19:30')}</div>
+    ${inp('bag', '行李')}
+    ${fltEvents(r.id).map(({ d, e }) => `<label class="field"><span>行程卡說明（${esc(d.date.slice(5).replace('-', '/'))} ${esc(e.time)} ${esc(e.title)}）</span><textarea name="ev:${esc(d.id)}:${esc(e.id)}" rows="3">${esc(e.sub || '')}</textarea></label>`).join('')}
+    <button class="btn btn-primary btn-block">儲存</button></form>`;
+}
+function saveFlightForm(form, id) {
+  const fd = new FormData(form), g = k => String(fd.get(k) || '').trim();
+  if (!g('flt')) { toast('航班不能空白'); return false; }
+  const list = getList('res'), item = list.find(r => r.id === id);
+  if (!item) return false;
+  const full = g('from') && g('dep') && g('to') && g('arr');
+  item.name = [g('kick'), g('flt')].filter(Boolean).join(' ');
+  const date = g('date'), gap = !date || /[）)]$/.test(date) ? '' : ' ';
+  item.when = full ? `${date}${gap}${g('from')} ${g('dep')} → ${g('to')} ${g('arr')}` : date;
+  if (g('bag')) item.how = g('bag'); else delete item.how;
+  saveList('res', list);
+  fltEvents(id).forEach(({ d, e }) => {
+    const val = String(fd.get(`ev:${d.id}:${e.id}`) ?? '').replace(/\r\n/g, '\n').trim();
+    if (val) e.sub = val; else delete e.sub;
+  });
+  saveTrip();
+  return true;
+}
 /* 視窗上半的深藍主卡：住宿＝名稱／Check-In、Out／地址；航班＝航班號／起飛、抵達／日期；其他預約＝名稱／時間 */
 function resHeroHtml(r, h, loc) {
   const code = typeof loc.conf === 'string' && loc.conf ? `<button type="button" class="pin-conf rd-conf" data-a="copyconf">代號 ${esc(loc.conf)}</button>` : '';
   if (h) return `<div class="rd-hero"><div class="rd-nmrow"><div class="rd-nm ja">${esc(h.name)}</div><div class="rd-zh">${esc(HOTEL.zh)}</div></div>
     <div class="rd-tiles"><div class="rd-tile"><small>CHECK-IN</small><b>${esc(hm(h.checkIn))}</b></div><div class="rd-tile"><small>CHECK-OUT</small><b>${esc(hm(h.checkOut))}</b></div></div>
     <div class="rd-addr ja"><span>📍</span><span>${esc(h.addr)}</span></div>${code}</div>`;
-  const m = /^(去程|回程)\s*(.*)$/.exec(r.name), t = r.icon === 'flight' ? FLT_RE.exec(r.when || '') : null;
-  if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}</div><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>
-    <div class="rd-tiles"><div class="rd-tile"><small>${esc(t[2])}　起飛</small><b>${hm(t[3])}</b></div><div class="rd-tile"><small>${esc(t[4])}　抵達</small><b>${hm(t[5])}</b></div></div>
-    <div class="rd-addr"><span>📅</span><span>${esc(t[1])}</span></div>${r.how ? `<div class="rd-addr"><span>🧳</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
+  const m = FLT_NAME_RE.exec(r.name), t = r.icon === 'flight' ? FLT_RE.exec(r.when || '') : null;
+  if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}</div><div class="rd-nmrow fl"><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>${code}</div>
+    <div class="rd-addr" style="margin-top:6px"><span>📅</span><span>${esc(t[1])}</span></div>
+    <div class="rd-tiles"><div class="rd-tile"><small>${esc(t[2])}　起飛</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>${esc(t[4])}　抵達</small><b>${esc(hm(t[5]))}</b></div></div>
+    ${r.how ? `<div class="rd-addr"><span>🧳</span><span>${esc(r.how)}</span></div>` : ''}</div>`;
   return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(r.when)}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
 }
 
@@ -3884,7 +3922,7 @@ function openResDetail(id, hotelActions = true, editing = false) {
         <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
         <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
         <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
-        <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
+        <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}` : r.icon === 'flight' ? `<div class="rd-grp">航班資料</div>${flightFormHtml(r)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
       $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
       $('#rdNote', body).onclick = e => openNoteEditor(e.target.value, v => { e.target.value = v; save({ note: v }); refreshBehind(); });
       $('#rdCard', body).oninput = e => { save({ card: e.target.value.trim() }); refreshBehind(); };
@@ -3913,6 +3951,12 @@ function openResDetail(id, hotelActions = true, editing = false) {
           editing = false; refreshBehind(); draw(); toast('已儲存');
         };
       }
+      const fl = $('#flForm', body);
+      if (fl) fl.onsubmit = e => {
+        e.preventDefault();
+        if (!saveFlightForm(e.target, id)) return;
+        editing = false; refreshBehind(); draw(); toast('已儲存');
+      };
     }
 
     body.onclick = async e => {
