@@ -1785,7 +1785,7 @@ function openItemForm(name, item, isNew, onSave) {
     const req = f.req ? 'required' : '';
     if (f.type === 'textarea') return `<textarea name="${f.k}" ${req}>${esc(v)}</textarea>`;
     if (f.type === 'select') return `<select name="${f.k}">${f.opts.map(([val, lab]) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
-    if (f.type === 'days') return `<div class="days-pick">${days.map(d => `<label><input type="checkbox" name="${f.k}" value="${esc(d.date)}" ${(Array.isArray(v) ? v : []).includes(d.date) ? 'checked' : ''}>${md(d.date)}（${wd(d.date)}）</label>`).join('')}</div>`;
+    if (f.type === 'days') return `<div class="days-pick">${days.map(d => `<label><input type="checkbox" name="${f.k}" value="${esc(d.date)}" ${(Array.isArray(v) ? v : []).includes(d.date) ? 'checked' : ''}>${dateLabel(d.date)}</label>`).join('')}</div>`;
     if (f.type === 'pcat') return `<input name="${f.k}" list="lePack" value="${esc(v)}" ${req}><datalist id="lePack">${[...new Set([...PACK_GROUPS, ...getList('pack').map(p => p.grp)])].map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
     if (f.type === 'cat') return `<input name="${f.k}" list="leCats" value="${esc(v)}" ${req}><datalist id="leCats">${[...new Set(getList('phrase').map(p => p.cat))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
     const type = { tel: 'tel', url: 'url', date: 'date' }[f.type] || 'text';
@@ -2120,7 +2120,7 @@ function bindTextEditor(ta, title) {
 
 /* 當天的日出日落＋點燈（原本攤在行程頁，設計稿 2B 收成一行） */
 function openDayLights(day, loc) {
-  openSheet(`${md(day.date)}（${wd(day.date)}）日落・點燈`, renderSunStrip(day, loc), body => {
+  openSheet(`${dateLabel(day.date)} 日落・點燈`, renderSunStrip(day, loc), body => {
     body.onclick = e => {
       const l = e.target.closest('[data-light]');
       if (l) l.dataset.light === 'usj' ? openUsj() : openSunLights();
@@ -2228,7 +2228,7 @@ function openDaySummary(day, br) {
   const sm = daySummary(day, br);
   const todo = sm.res.filter(x => !RES_OK(x.s));
   const done = sm.res.filter(x => RES_OK(x.s));
-  const resRow = ({ r, s }) => `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(r.when || '')}</div></span><span class="st-pill st-${esc(s)}">${esc(s)}</span></button>`;
+  const resRow = ({ r, s }) => `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(wdFix(r.when))}</div></span><span class="st-pill st-${esc(s)}">${esc(s)}</span></button>`;
   openSheet(`${dateLabel(day.date)}${br ? ` ${br} 案` : ''}${rainOn(day) ? '・雨天' : ''} 摘要`, `
     <div class="sum-big"><span><b>${sm.n}</b>站</span><span><b>${sm.ok}/${sm.res.length}</b>預約搞定</span><span class="${sm.warns.length ? 'wn' : ''}"><b>${sm.warns.length}</b>注意</span></div>
     ${sm.res.length ? `<div class="sum-h">${todo.length ? `還沒搞定的預約（${todo.length}）` : '預約都搞定了 ✓'}</div>${todo.map(resRow).join('')}
@@ -2665,6 +2665,8 @@ const expPref = () => Object.assign({ payer: '共同', cur: 'JPY', cat: '餐飲'
 const setExpPref = patch => { ui.exp = Object.assign(expPref(), patch); saveUi(); };
 const expCat = e => EXP_CATS.includes(e.cat) ? e.cat : '其他';
 const dateLabel = d => `${md(d)} ( ${wd(d)} )`;
+/* 2026-12-11：使用者打的日期「12/24（四）」顯示時一律換成半形「12/24 ( 四 )」，存的資料不動 */
+const wdFix = s => String(s || '').replace(/(\d{1,2}\/\d{1,2})\s*[（(]\s*([一二三四五六日])\s*[）)]\s*/g, (_, a, w) => `${a} ( ${w} ) `).trim();
 const expDates = (...extra) => [...new Set([...sortedDays().map(d => d.date), nowAt(9).date, ...extra.filter(Boolean)])].sort();
 
 /* 待退稅（3B）：每筆可勾，回程照人列出清單對收據；欄位 refund */
@@ -3600,7 +3602,7 @@ function renderInfo() {
   /* 住宿只在上面那張卡；航班平常也只在卡裡，按「編輯」時才列出來改名稱和時間 */
   const resRows = getList('res').filter(r => r.id !== 'hotel' && (edRes || r.icon !== 'flight'));
   /* 平常照日期分組（同一天照時間排），保險、網卡這類跨好幾天或沒日期的放「整趟適用」；編輯時維持原本順序 */
-  const resRowHtml = (r, when) => `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div>${when ? `<div class="res-when">${esc(when)}</div>` : ''}</span><span class="st-pill st-${esc(resStatus(r))}">${esc(resStatus(r))}</span></button>`;
+  const resRowHtml = (r, when) => `<button class="res-row" data-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div>${when ? `<div class="res-when">${esc(wdFix(when))}</div>` : ''}</span><span class="st-pill st-${esc(resStatus(r))}">${esc(resStatus(r))}</span></button>`;
   const resGrouped = () => {
     const yr = TRIP_START.slice(0, 4);
     const groups = {}, whole = [];
@@ -3628,7 +3630,7 @@ function renderInfo() {
 
     <div class="sec-row"><div class="sec-title">預約<small>RESERVATIONS</small></div>${leToggle('res')}</div>
     <div class="card">
-      ${edRes ? resRows.map(r => `<div class="le-row"><span class="grow"><div class="ttl">${esc(r.name)}</div><div class="small muted">${esc(r.when || '')}</div></span>${leTools('res', r.id)}</div>`).join('') : resGrouped()}
+      ${edRes ? resRows.map(r => `<div class="le-row"><span class="grow"><div class="ttl">${esc(r.name)}</div><div class="small muted">${esc(wdFix(r.when))}</div></span>${leTools('res', r.id)}</div>`).join('') : resGrouped()}
       ${edRes ? leAdd('res', { status: '未訂', icon: 'ticket' }) : ''}
     </div>`;
   const emgBody = () => `
@@ -3759,7 +3761,7 @@ function pinCardHtml() {
   const h = hotelInfo();
   const flights = getList('res').filter(r => r.icon === 'flight').map(r => {
     const m = /^(去程|回程)\s*(.*)$/.exec(r.name);
-    return `<div class="pin-row" data-res="${esc(r.id)}"><span class="pin-k">✈️ ${m ? m[1] : '航班'}</span><span class="pin-v">${esc(m ? m[2] : r.name)}<small>${esc(r.when || '')}</small>${conf(r.id)}</span></div>`;
+    return `<div class="pin-row" data-res="${esc(r.id)}"><span class="pin-k">✈️ ${m ? m[1] : '航班'}</span><span class="pin-v">${esc(m ? m[2] : r.name)}<small>${esc(wdFix(r.when))}</small>${conf(r.id)}</span></div>`;
   }).join('');
   return `<div class="pin-card">
     ${flights}${flights ? '<div class="pin-dv"></div>' : ''}
@@ -3826,7 +3828,7 @@ async function showProofs(ids, startId, startPid, onChange) {
     const it = items[cur];
     const r = resList.find(x => x.id === it.id) || { name: '預約' };
     return `<span class="fc-badge blue">🎫 預約憑證</span>
-      <div class="pf-name">${esc(r.name)}</div>${r.when ? `<div class="pf-when">${esc(r.when)}</div>` : ''}
+      <div class="pf-name">${esc(r.name)}</div>${r.when ? `<div class="pf-when">${esc(wdFix(r.when))}</div>` : ''}
       <img class="fc-img pf-img" src="${imgSrc(it.p.dataUrl)}" alt="">
       ${items.length > 1 ? `<div class="pf-nav"><button data-pf="prev" ${cur ? '' : 'disabled'} aria-label="上一張">‹</button><span>${cur + 1} / ${items.length}</span><button data-pf="next" ${cur < items.length - 1 ? '' : 'disabled'} aria-label="下一張">›</button></div>` : ''}
       <button class="btn btn-danger btn-block" data-pf="del" style="margin-top:14px">刪除這張</button>
@@ -3873,7 +3875,7 @@ function openProofFolder() {
       const d = isoOf(r);
       const h = d !== last ? `<div class="pf-day">${d === '9999' ? '其他' : dateLabel(d)}</div>` : '';
       last = d;
-      return h + `<button class="res-row" data-pf-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(r.when || '')}</div></span><span class="pf-n">${proofCount(r.id, local)} 張 ›</span></button>`;
+      return h + `<button class="res-row" data-pf-res="${esc(r.id)}"><span class="ico">${ic(r.icon || 'ticket')}</span><span class="grow"><div class="res-name">${esc(r.name)}</div><div class="res-when">${esc(wdFix(r.when))}</div></span><span class="pf-n">${proofCount(r.id, local)} 張 ›</span></button>`;
     }).join('')}</div>`
     : '<div class="empty">還沒有憑證照片。<br>到「資訊 → 預約」點一筆，就能加訂位確認或電子票的截圖、PDF。</div>', (body, entry) => {
     const again = () => { closeSheet(entry); openProofFolder(); };
@@ -3918,7 +3920,7 @@ function flightFormHtml(r) {
   const v = { kick: m ? m[1] : '', flt: m ? m[2] : r.name, date: t ? t[1] : (r.when || ''), from: t ? t[2] : '', dep: t ? hm(t[3]) : '', to: t ? t[4] : '', arr: t ? hm(t[5]) : '', bag: r.how || '' };
   const inp = (k, l, ph = '') => `<label class="field"><span>${l}</span><input name="${k}" value="${esc(v[k])}" placeholder="${ph}"></label>`;
   return `<form id="flForm">
-    <div class="row2">${inp('kick', '標籤', '去程／回程')}${inp('date', '日期', '12/24（四）')}</div>
+    <div class="row2">${inp('kick', '標籤', '去程／回程')}${inp('date', '日期', '12/24 ( 四 )')}</div>
     ${inp('flt', '航班', 'AirAsia AK 176')}
     <div class="row2">${inp('from', '起飛地點', 'TPE T1')}${inp('dep', '起飛時間', '15:40')}</div>
     <div class="row2">${inp('to', '抵達地點', 'KIX T1')}${inp('arr', '抵達時間', '19:30')}</div>
@@ -3959,7 +3961,7 @@ function resHeroHtml(r, h, loc) {
   if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}<span class="rd-date">📅 ${esc(dt)}</span></div><div class="rd-nmrow fl"><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>${code}</div>
     <div class="rd-tiles"><div class="rd-tile"><small>起飛　${esc(t[2])}</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>抵達　${esc(t[4])}</small><b>${esc(hm(t[5]))}</b></div></div>
     ${bag ? `<div class="rd-addr"><span>🧳</span><span style="white-space:pre-wrap">${esc(bag)}</span></div>` : ''}</div>`;
-  return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(r.when)}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
+  return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(wdFix(r.when))}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
 }
 
 /* 預約小視窗：平時是閱讀版（主卡、資訊、底部按鈕），右上角 ✎ 切到編輯畫面（狀態、確認號、憑證、備註；住宿再加住宿資料） */
