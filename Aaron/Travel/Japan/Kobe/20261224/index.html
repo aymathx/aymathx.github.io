@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>【 神戸聖誕之旅 】</title>
+<title>Kobe X'mas</title>
 <meta name="theme-color" content="#EFF6FF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="神戸聖誕">
+<meta name="apple-mobile-web-app-title" content="Kobe X'mas">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
@@ -79,8 +79,8 @@ svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; vertical-align:
 /* 標題縮成一行：左標題、右倒數膠囊 */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: left;
   padding: calc(var(--safe-t) + 10px) max(16px, calc((100% - 608px) / 2)) 8px; }
-.topbar .title { order: 1; font-size: 17px; margin-top: 0; }
-.topbar #countdown { order: 2; background: var(--navy); color: #fff; border-radius: 999px; padding: 4px 11px; letter-spacing: .06em; font-size: 11.5px; white-space: nowrap; }
+.topbar .title { order: 1; flex: 1 1 100%; text-align: center; font-size: 19px; margin-top: 0; }
+.topbar #countdown { position: absolute; right: max(16px, calc((100% - 608px) / 2)); top: calc(var(--safe-t) + 11px); background: var(--navy); color: #fff; border-radius: 999px; padding: 4px 11px; letter-spacing: .06em; font-size: 11.5px; white-space: nowrap; }
 .topbar .quick-nav { order: 3; flex-basis: 100%; margin-top: 8px; }
 html.dark .topbar #countdown { background: #2563EB; }
 .fold-head .small { white-space: nowrap; }
@@ -168,7 +168,7 @@ html.dark .date-tabs { background: rgba(15, 23, 42, .92); }
 .date-tab.today:not(.active) .d { color: var(--ink-2); }
 .date-tab.add { color: var(--blue); font-size: 24px; font-weight: 400; display: grid; place-items: center; min-width: 46px; margin-right: auto; }
 /* 舊版主圖：左邊直排「第N天」 */
-.day-wrap { display: grid; grid-template-columns: 26px 1fr; gap: 0 12px; margin-top: 14px; align-items: center; }
+.day-wrap { margin-top: 14px; }
 .day-vert { font-family: var(--serif); font-weight: 700; font-size: 21px; color: var(--navy); writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .12em; justify-self: center; }
 .hero { position: relative; border-radius: 16px; overflow: hidden; min-height: 172px; color: #fff; box-shadow: var(--shadow); background: #3B82F6; }
 .hero-art, .hero-art svg, .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -586,6 +586,7 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .sheet-ed.on { background: var(--blue); color: #fff; }
 .rd-hero { background: linear-gradient(135deg, #233B7D, #3B5BAB); color: #fff; border-radius: var(--radius); padding: 16px; box-shadow: 0 6px 18px rgba(35, 59, 125, .3); }
 .rd-kicker { font-size: 12.5px; opacity: .85; letter-spacing: .08em; }
+.rd-date { margin-left: 14px; letter-spacing: .02em; }
 .rd-nm { font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1.35; }
 .rd-nm.big { font-family: var(--num, var(--sans)); font-size: 20px; }
 .rd-zh { font-size: 13px; opacity: .85; margin-top: 2px; }
@@ -594,7 +595,7 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .rd-nmrow.fl { align-items: center; }
 .rd-nmrow .rd-conf { margin-top: 0; }
 .rd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.rd-tile { background: rgba(255, 255, 255, .14); border-radius: 12px; padding: 8px 12px; }
+.rd-tile { background: rgba(255, 255, 255, .14); border-radius: 12px; padding: 8px 12px; text-align: center; }
 .rd-tile small { display: block; font-size: 11.5px; opacity: .8; letter-spacing: .06em; }
 .rd-tile b { font-size: 22px; font-family: var(--num, var(--sans)); letter-spacing: .02em; }
 .rd-addr { margin-top: 10px; font-size: 13.5px; line-height: 1.5; display: flex; gap: 6px; }
@@ -728,7 +729,7 @@ html.dark .det-desc.det-ev, html.dark #evForm textarea[name="desc"] { color: #5E
 
 <header class="topbar">
   <div class="kicker" id="countdown">KOBE CHRISTMAS 2026</div>
-  <div class="title">【 神戸聖誕之旅 】</div>
+  <div class="title">Kobe X'mas</div>
   <nav class="quick-nav seg" id="quickNav" aria-label="資訊頁分頁" hidden>
     <button data-tab="book">預約・住宿</button><button data-tab="set">資訊・設定</button>
   </nav>
@@ -1816,7 +1817,7 @@ function openItemForm(name, item, isNew, onSave) {
    導覽
    ========================================================= */
 /* 收合區塊：打開哪幾個只記在記憶體，換分頁或重開 APP 都回到收合 */
-const openFold = new Set(['emg']);  /* 緊急聯絡預設展開 */
+const openFold = new Set();  /* 2026-12-11：緊急聯絡改回預設收合 */
 function foldHtml(key, title, body, { extra = '', tool = '' } = {}) {
   const open = openFold.has(key);
   return `<div class="card fold-card info-sec" id="fold-${key}"><div style="display:flex;align-items:center;gap:10px"><button class="fold-head" data-fold="${key}" aria-expanded="${open}"><span>${title}</span>${open ? '' : extra}<i>${open ? '▴ 收合' : '▾'}</i></button>${open ? tool : ''}</div>${open ? `<div class="fold-body">${body()}</div>` : ''}</div>`;
@@ -1839,7 +1840,6 @@ function switchView(v) {
   $('#quickNav').hidden = v !== 'info';
   $('#todoNav').hidden = v !== 'todo';
   openFold.clear();
-  openFold.add('emg');
   setTopH();
   listEdit = null;
   RENDER[v]();
@@ -2034,7 +2034,6 @@ function renderDay(day) {
   const dv = $('#dayView');
   dv.innerHTML = `
     <div class="day-wrap">
-      <div class="day-vert">第${idx + 1}天</div>
       <div class="hero" id="hero">
         <div class="hero-art">${day.bg ? '' : HERO_ART[day.theme] || HERO_ART.kobe}</div>
         <div class="hero-text">
@@ -2234,8 +2233,7 @@ function openDaySummary(day, br) {
     <div class="sum-big"><span><b>${sm.n}</b>站</span><span><b>${sm.ok}/${sm.res.length}</b>預約搞定</span><span class="${sm.warns.length ? 'wn' : ''}"><b>${sm.warns.length}</b>注意</span></div>
     ${sm.res.length ? `<div class="sum-h">${todo.length ? `還沒搞定的預約（${todo.length}）` : '預約都搞定了 ✓'}</div>${todo.map(resRow).join('')}
       ${done.length ? `<details class="sum-done"><summary>已搞定 ${done.length} 筆</summary>${done.map(resRow).join('')}</details>` : ''}` : ''}
-    ${sm.warns.length ? `<div class="sum-h">注意事項</div>${sm.warns.map(e => `<button class="sum-warn" data-ev="${esc(e.id)}"><span class="tm">${esc(e.label || e.time)}</span><span class="grow"><b>${esc(e.title)}</b><span class="w">⚠️ ${esc(e.warn)}</span></span></button>`).join('')}` : ''}
-    <div class="small muted" style="margin-top:12px">「搞定」＝已訂、已購、現場買、不需預約。點預約可以改狀態，點注意事項看行程。</div>`, (body, entry) => {
+    ${sm.warns.length ? `<div class="sum-h">注意事項</div>${sm.warns.map(e => `<button class="sum-warn" data-ev="${esc(e.id)}"><span class="tm">${esc(e.label || e.time)}</span><span class="grow"><b>${esc(e.title)}</b><span class="w">⚠️ ${esc(e.warn)}</span></span></button>`).join('')}` : ''}`, (body, entry) => {
     body.onclick = e => {
       const r = e.target.closest('[data-res]');
       const w = e.target.closest('[data-ev]');
@@ -2666,7 +2664,7 @@ let expDate = '';   /* 這次開 APP 選的記帳日期；沒選過就是今天 
 const expPref = () => Object.assign({ payer: '共同', cur: 'JPY', cat: '餐飲' }, ui.exp);
 const setExpPref = patch => { ui.exp = Object.assign(expPref(), patch); saveUi(); };
 const expCat = e => EXP_CATS.includes(e.cat) ? e.cat : '其他';
-const dateLabel = d => `${md(d)}（${wd(d)}）`;
+const dateLabel = d => `${md(d)} ( ${wd(d)} )`;
 const expDates = (...extra) => [...new Set([...sortedDays().map(d => d.date), nowAt(9).date, ...extra.filter(Boolean)])].sort();
 
 /* 待退稅（3B）：每筆可勾，回程照人列出清單對收據；欄位 refund */
@@ -3740,7 +3738,7 @@ function hotelInfo() {
   base['櫃台受理'] = '到 23:00';
   return Object.assign(base, store.get(K.hotel, {}));
 }
-const HOTEL_FIELDS = [['name', '飯店名稱（日文）'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'Check-In'], ['checkOut', 'Check-Out'],
+const HOTEL_FIELDS = [['name', '飯店名稱（日文）'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'CHECK-IN'], ['checkOut', 'CHECK-OUT'],
   ...HOTEL_ROWS.map(k => [k, k]), ['tip', '提醒']];
 const hotelFormHtml = h => `<form id="htForm">${HOTEL_FIELDS.map(([k, l]) => `<label class="field"><span>${l}</span>${k === 'tip' || k === '交通' ? `<textarea name="${k}" class="tap-edit" readonly placeholder="點一下輸入">${esc(h[k])}</textarea>` : `<input name="${k}" value="${esc(h[k])}">`}</label>`).join('')}
   <button class="btn btn-primary btn-block">儲存</button></form>`;
@@ -3765,7 +3763,7 @@ function pinCardHtml() {
   }).join('');
   return `<div class="pin-card">
     ${flights}${flights ? '<div class="pin-dv"></div>' : ''}
-    <div class="pin-row" data-act="hotel"><span class="pin-k">🏨 住宿</span><span class="pin-v ja">${esc(h.name)}<small>Check-In ${esc(h.checkIn)}　／　Check-Out ${esc(h.checkOut)}</small>${conf('hotel')}</span></div>
+    <div class="pin-row" data-act="hotel"><span class="pin-k">🏨 住宿</span><span class="pin-v ja">${esc(h.name)}<small>CHECK-IN ${esc(h.checkIn)}　／　CHECK-OUT ${esc(h.checkOut)}</small>${conf('hotel')}</span></div>
   </div>`;
 }
 
@@ -3924,8 +3922,9 @@ function flightFormHtml(r) {
     ${inp('flt', '航班', 'AirAsia AK 176')}
     <div class="row2">${inp('from', '起飛地點', 'TPE T1')}${inp('dep', '起飛時間', '15:40')}</div>
     <div class="row2">${inp('to', '抵達地點', 'KIX T1')}${inp('arr', '抵達時間', '19:30')}</div>
-    ${inp('bag', '行李')}
-    ${fltEvents(r.id).map(({ d, e }) => `<label class="field"><span>行程卡說明（${esc(d.date.slice(5).replace('-', '/'))} ${esc(e.time)} ${esc(e.title)}）</span><textarea name="ev:${esc(d.id)}:${esc(e.id)}" rows="3">${esc(e.sub || '')}</textarea></label>`).join('')}
+    ${fltEvents(r.id).map(({ d, e }) => `<label class="field"><span>行程卡注意事項紅字（${esc(d.date.slice(5).replace('-', '/'))} ${esc(e.time)} ${esc(e.title)}）</span><input name="warn:${esc(d.id)}:${esc(e.id)}" value="${esc(e.warn || '')}"></label>
+      <label class="field"><span>行程卡說明</span><textarea name="ev:${esc(d.id)}:${esc(e.id)}" rows="3">${esc(e.sub || '')}</textarea></label>
+      <button type="button" class="btn btn-ghost btn-block" data-a="evedit" data-d="${esc(d.id)}" data-e="${esc(e.id)}" style="margin-bottom:12px">${ic('edit')} 編輯整張行程卡（時間、標題…）</button>`).join('')}
     <button class="btn btn-primary btn-block">儲存</button></form>`;
 }
 function saveFlightForm(form, id) {
@@ -3937,11 +3936,12 @@ function saveFlightForm(form, id) {
   item.name = [g('kick'), g('flt')].filter(Boolean).join(' ');
   const date = g('date'), gap = !date || /[）)]$/.test(date) ? '' : ' ';
   item.when = full ? `${date}${gap}${g('from')} ${g('dep')} → ${g('to')} ${g('arr')}` : date;
-  if (g('bag')) item.how = g('bag'); else delete item.how;
   saveList('res', list);
   fltEvents(id).forEach(({ d, e }) => {
     const val = String(fd.get(`ev:${d.id}:${e.id}`) ?? '').replace(/\r\n/g, '\n').trim();
     if (val) e.sub = val; else delete e.sub;
+    const w = String(fd.get(`warn:${d.id}:${e.id}`) ?? '').trim();
+    if (w) e.warn = w; else delete e.warn;
   });
   saveTrip();
   return true;
@@ -3953,10 +3953,12 @@ function resHeroHtml(r, h, loc) {
     <div class="rd-tiles"><div class="rd-tile"><small>CHECK-IN</small><b>${esc(hm(h.checkIn))}</b></div><div class="rd-tile"><small>CHECK-OUT</small><b>${esc(hm(h.checkOut))}</b></div></div>
     <div class="rd-addr ja"><span>📍</span><span>${esc(h.addr)}</span></div>${code}</div>`;
   const m = FLT_NAME_RE.exec(r.name), t = r.icon === 'flight' ? FLT_RE.exec(r.when || '') : null;
-  if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}</div><div class="rd-nmrow fl"><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>${code}</div>
-    <div class="rd-addr" style="margin-top:6px"><span>📅</span><span>${esc(t[1])}</span></div>
-    <div class="rd-tiles"><div class="rd-tile"><small>${esc(t[2])}　起飛</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>${esc(t[4])}　抵達</small><b>${esc(hm(t[5]))}</b></div></div>
-    ${r.how ? `<div class="rd-addr"><span>🧳</span><span>${esc(r.how)}</span></div>` : ''}</div>`;
+  /* 行李／座位只有一欄：預約編輯的「行程卡上直接顯示」，行程卡和這裡一起用；沒填才顯示預設的行李額度 */
+  const bag = typeof loc.card === 'string' && loc.card.trim() ? loc.card.trim() : (r.how || '');
+  const dt = t ? t[1].replace(/\s*[（(]\s*([^）)]+?)\s*[）)]/, ' ( $1 )') : '';
+  if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}<span class="rd-date">📅 ${esc(dt)}</span></div><div class="rd-nmrow fl"><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>${code}</div>
+    <div class="rd-tiles"><div class="rd-tile"><small>起飛　${esc(t[2])}</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>抵達　${esc(t[4])}</small><b>${esc(hm(t[5]))}</b></div></div>
+    ${bag ? `<div class="rd-addr"><span>🧳</span><span style="white-space:pre-wrap">${esc(bag)}</span></div>` : ''}</div>`;
   return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(r.when)}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
 }
 
@@ -3987,7 +3989,7 @@ function openResDetail(id, hotelActions = true, editing = false) {
       const hasProof = proofCount(id) > 0 || (!isHotel && r.icon === 'flight');
       let info = '', acts = '';
       if (isHotel) {
-        const rows = HOTEL_ROWS.filter(k => h[k]).map(k => `<div class="rd-r"><i>${k}</i><div class="${k === '交通' ? 'ja' : ''}">${(k === '交通' ? String(h[k]).split('｜') : [String(h[k])]).map(x => `<p>${esc(x)}</p>`).join('')}</div></div>`).join('');
+        const rows = HOTEL_ROWS.filter(k => h[k]).map(k => `<div class="rd-r"><i>${k}</i><div class="${k === '交通' ? 'ja' : ''}">${String(h[k]).split(k === '交通' ? /\n|｜/ : /\n/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join('')}</div></div>`).join('');
         info = `${rows ? `<div class="rd-info">${rows}</div>` : ''}${h.tip ? `<div class="note" style="margin-top:12px">${esc(h.tip)}</div>` : ''}`;
         acts = `<a class="rd-b p" href="${mapUrl(HOTEL.map || h.name)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>
           ${HOTEL.url ? `<a class="rd-b" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
@@ -4006,7 +4008,7 @@ function openResDetail(id, hotelActions = true, editing = false) {
         <div class="field"><span>狀態</span><div class="rd-chips" id="rdStatus">${RES_STATUSES.map(x => `<button type="button" data-st="${x}" class="${x === status ? 'on' : ''}">${x}</button>`).join('')}</div></div>
         <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
         <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
-        <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
+        <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…${r.icon === 'flight' ? '；航班視窗的行李列也用這欄' : ''}）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
         <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}` : r.icon === 'flight' ? `<div class="rd-grp">航班資料</div>${flightFormHtml(r)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
       $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
       $('#rdNote', body).onclick = e => openNoteEditor(e.target.value, v => { e.target.value = v; save({ note: v }); refreshBehind(); });
@@ -4046,6 +4048,8 @@ function openResDetail(id, hotelActions = true, editing = false) {
 
     body.onclick = async e => {
       if (e.target.closest('[data-a=taxi]')) return showTaxiCard(getList('taxi')[0] || TAXI[0]);
+      const ee = e.target.closest('[data-a=evedit]');
+      if (ee) { const d = trip.days.find(x => x.id === ee.dataset.d), ev = d && d.events.find(x => x.id === ee.dataset.e); return ev ? openEventEditor(d, ev) : toast('找不到這張行程卡'); }
       if (e.target.closest('[data-a=done]')) { editing = false; refreshBehind(); return draw(); }
       if (e.target.closest('[data-a=copyconf]')) return copyText(String((store.get(K.res, {})[id] || {}).conf || ''));
       if (e.target.closest('[data-a=showproof]')) {
