@@ -261,6 +261,41 @@ mark(0);
 let cur = 0;
 addEventListener('scroll', () => { const i = MENU.reduce((a, c, k) => $('#c' + k).getBoundingClientRect().top < 200 ? k : a, 0); if (i !== cur) mark(cur = i); }, { passive: true });
 $('#back').onclick = () => parent !== window ? parent.postMessage('menu-close', location.origin) : history.length > 1 ? history.back() : location.replace('index.html');
+/* 括號：畫面上一律半形、括號內外各空一格（和主 APP 相同） */
+const PAREN_RE = /[（()）]/;
+const parenFmt = s => String(s)
+  .replace(/[ \t\u3000]*[（(][ \t\u3000]*/g, ' ( ')
+  .replace(/[ \t\u3000]*[）)][ \t\u3000]*/g, ' ) ')
+  .replace(/\( {2,}/g, '( ').replace(/ {2,}\)/g, ' )')
+  .replace(/\) (?=[，。、；：！？,.:;!?」』】％%]|\n|$)/g, ')')
+  .replace(/(^|\n|[「『【]) \(/g, '$1(');
+function parenText(t) {
+  const p = t.parentNode;
+  if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || !PAREN_RE.test(t.data)) return;
+  let out = parenFmt(t.data);
+  if (out[0] === '(' && t.previousSibling) out = ' ' + out;
+  if (out[out.length - 1] === ')' && t.nextSibling) out += ' ';
+  if (out !== t.data) t.data = out;
+}
+function parenAttrs(el) {
+  const ph = el.getAttribute('placeholder');
+  if (ph && PAREN_RE.test(ph) && parenFmt(ph) !== ph) el.setAttribute('placeholder', parenFmt(ph));
+  if (!el.matches('textarea, input:not([type]), input[type=text]') || /url|numeric|decimal|tel/.test(el.inputMode)) return;
+  if (PAREN_RE.test(el.value) && parenFmt(el.value) !== el.value) el.value = parenFmt(el.value);
+}
+function parenTree(node) {
+  if (node.nodeType === 3) return parenText(node);
+  if (node.nodeType !== 1) return;
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) parenText(n);
+  [node, ...node.querySelectorAll('input, textarea')].forEach(parenAttrs);
+}
+function watchParens() {
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? parenText(m.target) : m.addedNodes.forEach(parenTree)))
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
+  parenTree(document.body);
+}
+watchParens();
 </script>
 </body>
 </html>
