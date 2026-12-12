@@ -83,6 +83,7 @@ svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; vertical-align:
 .topbar #countdown { position: absolute; right: max(16px, calc((100% - 608px) / 2)); top: calc(var(--safe-t) + 11px); background: var(--navy); color: #fff; border-radius: 999px; padding: 4px 11px; letter-spacing: .06em; font-size: 11.5px; white-space: nowrap; }
 .topbar .quick-nav { order: 3; flex-basis: 100%; margin-top: 8px; }
 html.dark .topbar #countdown { background: #2563EB; }
+.topbar #countdown[hidden] { display: none; }
 .fold-head .small { white-space: nowrap; }
 .sec-title small { font-weight: 700; letter-spacing: .18em; color: #94A3B8; margin-left: 8px; font-size: 10px; }
 
@@ -209,6 +210,9 @@ html.dark .date-tabs { background: rgba(15, 23, 42, .92); }
 .hotel-line .sub { display: block; font-size: 12px; color: var(--muted); }
 .branch-toggle { display: flex; gap: 4px; margin-top: 10px; background: #DBEAFE; padding: 4px; border-radius: 12px; }
 .branch-toggle button { flex: 1; padding: 8px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--muted); min-height: 38px; }
+.pre-in { display: flex; align-items: center; gap: 4px; }
+.pre-in b { flex: none; font-size: 15px; color: var(--navy); }
+.pre-in input { flex: 1; min-width: 0; }
 .branch-toggle button.on { background: #fff; color: var(--blue); font-weight: 700; box-shadow: 0 2px 4px rgba(59, 130, 246, .12); }
 .info-strip { background: var(--card); border: 1px solid var(--card-bd); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 14px; padding: 12px 14px; }
 .strip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
@@ -372,10 +376,11 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .calc-swap { justify-self: center; position: relative; z-index: 1; width: 34px; height: 34px; margin: -7px 0; border-radius: 50%; background: var(--card); border: 1.5px solid var(--line); color: var(--blue); font-size: 16px; }
 .quick-amt { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
 .quick-amt button { background: var(--bg); border: 1px solid var(--card-bd); color: var(--ink); border-radius: 10px; min-height: 36px; font-family: var(--num); font-weight: 700; font-size: 13px; }
-.tot-lbl { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); }
-.tot-big { text-align: center; font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.25; font-variant-numeric: tabular-nums; }
-.tot-sub { text-align: center; font-size: 12.5px; color: var(--muted); }
-.tot-sub span { white-space: nowrap; }
+.tot-row { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 2px 12px; }
+.cat-box { margin-top: 12px; }
+.tot-lbl { font-size: 13px; font-weight: 700; color: var(--muted); }
+.tot-big { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tot-sub { font-size: 13px; color: var(--muted); white-space: nowrap; }
 /* 資訊頁快速跳轉列多了 TAX，縮小間距讓 7 顆放得下 */
 #quickNav { gap: 3px; }
 #quickNav button { padding-left: 5px; padding-right: 5px; letter-spacing: 0; }
@@ -395,10 +400,6 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .own-row .d { font-family: var(--num); font-size: 12px; color: var(--muted); flex: none; }
 .own-row .grow { flex: 1; min-width: 0; }
 .own-row b { font-family: var(--num); white-space: nowrap; }
-.budget { display: block; width: 100%; text-align: left; margin-top: 12px; }
-.budget-txt { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
-.budget-txt .go { color: var(--blue); font-weight: 700; }
-.budget-txt .over { color: var(--red); font-weight: 700; }
 .cat-bar { display: flex; height: 10px; border-radius: 99px; background: var(--chip); overflow: hidden; }
 .cat-bar.over { box-shadow: 0 0 0 2px var(--red); }
 .cat-bar i { display: block; height: 100%; }
@@ -422,7 +423,7 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .exp-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px dashed var(--line); cursor: pointer; }
 .exp-row .grow { flex: 1; min-width: 0; }
 .exp-row .nm { font-weight: 700; }
-.exp-row .its { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exp-row .its { font-size: 12px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .exp-row .amt { font-family: var(--num); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .exp-row .amt small { display: block; font-weight: 600; color: var(--muted); font-size: 11.5px; }
 .exp-row.pending { background: var(--gold-soft); border-radius: 10px; margin: 2px -8px; padding: 9px 8px; border-top-color: transparent; }
@@ -439,7 +440,7 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 
 /* ---------- tools ---------- */
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-.tile { background: var(--card); border: 1px solid var(--card-bd); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; text-align: left; min-height: 108px; display: flex; flex-direction: column; gap: 4px; }
+.tile { background: var(--card); border: 1px solid var(--card-bd); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; text-align: left; min-height: 84px; display: flex; flex-direction: column; gap: 4px; }
 .tile .ic { width: 38px; height: 38px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 20px; }
 .tile .nm { font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--navy); margin-top: 2px; }
 .tile .ds { font-size: 12px; color: var(--muted); line-height: 1.35; }
@@ -546,7 +547,6 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .ev-go { margin-left: 6px; color: var(--blue); font-weight: 800; }
 .pin-row[data-res], .pin-row[data-act] { margin: 0 -6px 4px; padding: 4px 6px; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pin-row[data-res]:active, .pin-row[data-act]:active { background: rgba(255, 255, 255, .16); }
-.hero-credit { position: absolute; top: 6px; right: 8px; z-index: 2; font-size: 9.5px; color: #fff; background: rgba(0, 0, 0, .45); border-radius: 6px; padding: 1px 6px; text-decoration: none; }
 .res-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 0; border-top: 1px solid var(--line); }
 .res-row:first-child { border-top: 0; }
 .res-row .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; flex: none; }
@@ -728,7 +728,7 @@ html.dark .det-desc.det-ev, html.dark #evForm textarea[name="desc"] { color: #5E
 <body>
 
 <header class="topbar">
-  <div class="kicker" id="countdown">KOBE CHRISTMAS 2026</div>
+  <div class="kicker" id="countdown" hidden></div>
   <div class="title">Kobe X'mas</div>
   <nav class="quick-nav seg" id="quickNav" aria-label="資訊頁分頁" hidden>
     <button data-tab="book">預約・住宿</button><button data-tab="set">資訊・設定</button>
@@ -1297,6 +1297,45 @@ const OLD_KEYS = ['ox26.trip', 'ox26.rit', 'ox26.sr', 'ox26.wx'];
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* =========================================================
+   括號（2026-12-12）：畫面上一律半形、括號內外各空一格。只整理「看得到的字」和編輯框裡帶出的字，
+   手機裡存的資料和程式預設值不必逐一改；新打的全形括號也會自動整理
+   ========================================================= */
+const PAREN_RE = /[（()）]/;
+const parenFmt = s => String(s)
+  .replace(/[ \t\u3000]*[（(][ \t\u3000]*/g, ' ( ')
+  .replace(/[ \t\u3000]*[）)][ \t\u3000]*/g, ' ) ')
+  .replace(/\( {2,}/g, '( ').replace(/ {2,}\)/g, ' )')
+  .replace(/\) (?=[，。、；：！？,.:;!?」』】％%]|\n|$)/g, ')')
+  .replace(/(^|\n|[「『【]) \(/g, '$1(');
+function parenText(t) {
+  const p = t.parentNode;
+  if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || !PAREN_RE.test(t.data)) return;
+  let out = parenFmt(t.data);
+  if (out[0] === '(' && t.previousSibling) out = ' ' + out;
+  if (out[out.length - 1] === ')' && t.nextSibling) out += ' ';
+  if (out !== t.data) t.data = out;
+}
+function parenAttrs(el) {
+  const ph = el.getAttribute('placeholder');
+  if (ph && PAREN_RE.test(ph) && parenFmt(ph) !== ph) el.setAttribute('placeholder', parenFmt(ph));
+  if (!el.matches('textarea, input:not([type]), input[type=text]') || /url|numeric|decimal|tel/.test(el.inputMode)) return;
+  if (PAREN_RE.test(el.value) && parenFmt(el.value) !== el.value) el.value = parenFmt(el.value);
+}
+function parenTree(node) {
+  if (node.nodeType === 3) return parenText(node);
+  if (node.nodeType !== 1) return;
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) parenText(n);
+  [node, ...node.querySelectorAll('input, textarea')].forEach(parenAttrs);
+}
+function watchParens() {
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? parenText(m.target) : m.addedNodes.forEach(parenTree)))
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
+  parenTree(document.body);
+}
+/* 顯示使用者打的字：編輯時換行，畫面也換行 */
+const nl = s => esc(s).replace(/\r?\n/g, '<br>');
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const WEEK = '日一二三四五六';
 const WEEK_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -1664,17 +1703,17 @@ const RES_ICONS = [['flight', '✈️ 航班'], ['boat', '⛴️ 船'], ['taxi',
 const F = (k, label, type = 'text', req = false, opts = []) => ({ k, label, type, req, opts });
 const LIST_FIELDS = {
   todo: [F('text', '待辦事項', 'textarea', true), F('due', '期限', 'date', true)],
-  rit: [F('label', '名稱（例：一蘭 12/24）', 'text', true), F('sub', '說明'), F('who', '誰的儀式', 'select', true, [['Aaron', 'Aaron 的拉麵'], ['Yvonne', 'Yvonne 的下午茶']]), F('icon', '圖示（一個 emoji，可空）')],
+  rit: [F('label', '名稱（例：一蘭 12/24）', 'text', true), F('sub', '說明', 'textarea'), F('who', '誰的儀式', 'select', true, [['Aaron', 'Aaron 的拉麵'], ['Yvonne', 'Yvonne 的下午茶']]), F('icon', '圖示（一個 emoji，可空）')],
   usjHl: [F('name', '亮點名稱', 'text', true), F('desc', '說明', 'textarea')],
   res: [F('name', '名稱', 'text', true), F('when', '時間'), F('how', '怎麼訂（公開資訊）', 'textarea'), F('icon', '圖示', 'select', true, RES_ICONS), F('status', '預設狀態', 'select', true, RES_STATUSES.map(s => [s, s])), F('phone', '電話', 'tel'), F('url', '預約網址', 'url')],
-  emg: [F('name', '名稱', 'text', true), F('sub', '說明'), F('num', '電話', 'tel', true), F('icon', '圖示（一個 emoji，可空）')],
-  taxi: [F('zh', '中文（自己看）', 'text', true), F('ja', '日文（給司機看）', 'textarea', true), F('sub', '地址或補充（可空）')],
+  emg: [F('name', '名稱', 'text', true), F('sub', '說明', 'textarea'), F('num', '電話', 'tel', true), F('icon', '圖示（一個 emoji，可空）')],
+  taxi: [F('zh', '中文（自己看）', 'text', true), F('ja', '日文（給司機看）', 'textarea', true), F('sub', '地址或補充（可空）', 'textarea')],
   pay: [F('zh', '中文', 'text', true), F('ja', '日文（給對方看）', 'textarea', true)],
   phrase: [F('cat', '分類（選既有的或打新的）', 'cat', true), F('zh', '中文', 'textarea', true), F('ja', '日文（給對方看）', 'textarea', true)],
   light: [F('name', '名稱', 'text', true), F('place', '地點'), F('time', '時間'), F('status', '狀態／備註', 'textarea'), F('dates', '顯示在哪幾天的行程頁', 'days'), F('url', '來源網址', 'url')],
   transit: [F('k', '項目', 'text', true), F('v', '內容', 'textarea', true)],
-  pack: [F('text', '攜帶物品', 'text', true), F('sub', '備註'), F('grp', '類別', 'pcat', true), F('who', '需準備的對象', 'select', true, PACK_WHO)],
-  souv: [F('text', '要買的東西', 'text', true), F('sub', '在哪買、幫誰買（可空）')],
+  pack: [F('text', '攜帶物品', 'text', true), F('sub', '備註', 'textarea'), F('grp', '類別', 'pcat', true), F('who', '需準備的對象', 'select', true, PACK_WHO)],
+  souv: [F('text', '要買的東西', 'text', true), F('sub', '在哪買、幫誰買（可空）', 'textarea')],
   tax: [F('text', '內容', 'textarea', true)]
 };
 const LIST_GROUP = { rit: 'who', phrase: 'cat', pack: 'grp' };
@@ -1797,13 +1836,16 @@ function openItemForm(name, item, isNew, onSave) {
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="cancel">取消</button><button class="btn btn-primary">儲存</button></div></form>`, (body, entry) => {
     const form = $('#leForm', body);
     $('[data-a=cancel]', body).onclick = () => closeSheet(entry);
+    $$('textarea', form).forEach(t => bindTextEditor(t, t.closest('.field').querySelector('span').textContent));
     form.onsubmit = ev => {
       ev.preventDefault();
       const fd = new FormData(form);
       const out = Object.assign({}, item, { id: item.id || uid(name) });
       for (const f of fields) {
         if (f.type === 'days') { out[f.k] = fd.getAll(f.k); continue; }
-        const val = String(fd.get(f.k) ?? '').trim();
+        const val = String(fd.get(f.k) ?? '').replace(/\r\n/g, '\n').trim();
+        /* 唯讀的大視窗欄位瀏覽器不會檢查必填，自己擋 */
+        if (f.req && !val) return toast(`請填「${f.label}」`);
         if (f.type === 'url' && val && !safeUrl(val)) return toast('網址要用 http:// 或 https:// 開頭');
         if (val) out[f.k] = val; else delete out[f.k];
       }
@@ -1849,14 +1891,12 @@ const RENDER = { trip: renderTrip, wallet: renderWallet, tools: renderTools, tod
 /* 置頂標題列的高度：資訊頁跳轉時不要被標題蓋住 */
 const setTopH = () => document.documentElement.style.setProperty('--top-h', $('.topbar').offsetHeight + 'px');
 
+/* 2026-12-12：只倒數到 12/23；出發當天起永遠不顯示 */
 function renderCountdown() {
-  const today = nowAt(8).date;
   const el = $('#countdown');
-  const toStart = daysBetween(today, TRIP_START);
-  const toEnd = daysBetween(today, TRIP_END);
-  if (toStart > 0) el.innerHTML = `倒數 <b>${toStart}</b> 天`;
-  else if (toEnd >= 0) el.innerHTML = `第 <b>${1 - toStart}</b> 天 🎄`;
-  else el.innerHTML = `MERRY X'MAS ✨`;
+  const toStart = daysBetween(nowAt(8).date, TRIP_START);
+  el.hidden = toStart <= 0;
+  el.innerHTML = toStart > 0 ? `倒數 <b>${toStart}</b> 天` : '';
 }
 
 /* 「待辦」分頁上的小紅點：14 天內到期或已過期、還沒打勾 */
@@ -1886,8 +1926,8 @@ function renderTodo() {
       const ok = !!done[t.id];
       const late = !ok && t.due < today;
       const due = `<div class="small ${late ? '' : 'muted'}" ${late ? 'style="color:var(--red);font-weight:700"' : ''}>${late ? '⚠️ 已過建議日 ' : '建議 '}${md(t.due)} 前</div>`;
-      return ed ? `<div class="le-row"><span class="grow"><div class="ttl">${esc(t.text)}</div>${due}</span>${leTools('todo', t.id)}</div>`
-        : `<button class="list-row ${ok ? 'done' : ''}" data-todo="${esc(t.id)}" style="width:100%;text-align:left"><span class="chk ${ok ? 'on' : ''}">${ok ? '✓' : ''}</span><span class="grow"><div class="ttl">${esc(t.text)}</div>${due}</span></button>`;
+      return ed ? `<div class="le-row"><span class="grow"><div class="ttl">${nl(t.text)}</div>${due}</span>${leTools('todo', t.id)}</div>`
+        : `<button class="list-row ${ok ? 'done' : ''}" data-todo="${esc(t.id)}" style="width:100%;text-align:left"><span class="chk ${ok ? 'on' : ''}">${ok ? '✓' : ''}</span><span class="grow"><div class="ttl">${nl(t.text)}</div>${due}</span></button>`;
     }).join('') || '<div class="empty">沒有待辦</div>';
   /* 2026-12-08：上方一排切換鈕（待辦／行李／伴手禮），一次只顯示一張清單，直接展開 */
   const pack = packSec(), souv = checkSec('souv', '伴手禮');
@@ -1935,7 +1975,7 @@ function packSec() {
   const n = rows.reduce((s, r) => s + r.slots.filter(sl => done[sl.key]).length, 0);
   const pct = total ? Math.round(n / total * 100) : 0;
   const groups = [...new Set([...PACK_GROUPS, ...list.map(x => x.grp)])].filter(g => shown.some(r => r.it.grp === g));
-  const txt = (it, badge) => `<span class="grow"><div class="ttl">${esc(it.text)}${badge ? `<span class="pk-who">${badge}</span>` : ''}</div>${it.sub ? `<div class="small muted">${esc(it.sub)}</div>` : ''}</span>`;
+  const txt = (it, badge) => `<span class="grow"><div class="ttl">${nl(it.text)}${badge ? `<span class="pk-who">${badge}</span>` : ''}</div>${it.sub ? `<div class="small muted">${nl(it.sub)}</div>` : ''}</span>`;
   const whoLbl = it => ({ each: '各一份', share: '共用', A: 'Aaron', Y: 'Yvonne' })[it.who] || '';
   const row = ({ it, slots }) => {
     if (ed) return `<div class="le-row">${txt(it, whoLbl(it))}${leTools('pack', it.id)}</div>`;
@@ -1962,7 +2002,7 @@ function checkSec(name, title) {
   const done = store.get(K.check, {});
   const list = getList(name);
   const ed = listEdit === name;
-  const txt = t => `<span class="grow"><div class="ttl">${esc(t.text)}</div>${t.sub ? `<div class="small muted">${esc(t.sub)}</div>` : ''}</span>`;
+  const txt = t => `<span class="grow"><div class="ttl">${nl(t.text)}</div>${t.sub ? `<div class="small muted">${nl(t.sub)}</div>` : ''}</span>`;
   const n = list.filter(t => done[t.id]).length;
   const pct = list.length ? Math.round(n / list.length * 100) : 0;
   /* 打包進度（2026-10-28 附帶）：進度圈＋已打包幾件 */
@@ -1978,13 +2018,13 @@ function taxSec() {
   const list = getList('tax');
   const ed = listEdit === 'tax';
   const body = ed
-    ? list.map(t => `<div class="le-row"><span class="grow"><div class="${t.head ? 'ttl' : 'small'}">${esc(t.text)}</div></span>${leTools('tax', t.id)}</div>`).join('') + leAdd('tax')
-    : `<ol class="small" style="margin:0 0 0 18px;line-height:1.8">${list.filter(t => !t.head).map(t => `<li>${esc(t.text)}</li>`).join('')}</ol>`;
+    ? list.map(t => `<div class="le-row"><span class="grow"><div class="${t.head ? 'ttl' : 'small'}">${nl(t.text)}</div></span>${leTools('tax', t.id)}</div>`).join('') + leAdd('tax')
+    : `<ol class="small" style="margin:0 0 0 18px;line-height:1.8">${list.filter(t => !t.head).map(t => `<li>${nl(t.text)}</li>`).join('')}</ol>`;
   /* 2026-12-08：收成一列，點了才展開完整步驟 */
   const headTxt = (list.find(t => t.head) || {}).text || '退稅流程';
   const steps = list.filter(t => !t.head).length;
   return `<div class="sec-title">退稅<small>TAX REFUND</small></div>
-    ${foldHtml('tax', esc(headTxt), () => `${body}
+    ${foldHtml('tax', nl(headTxt), () => `${body}
       <div class="small muted" style="margin-top:8px">※ 2026-11-30：手續費依各業者訂定。</div>
       <div class="btn-row"><a class="btn btn-ghost" href="https://www.customs.go.jp/osaka/about/images/kix_tax%20refund_en.pdf" target="_blank" rel="noopener">關西機場官方指南</a><a class="btn btn-ghost" href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">觀光廳說明</a></div>`,
       { extra: `<span class="small muted">${steps} 個步驟</span>`, tool: leToggle('tax') })}`;
@@ -2054,8 +2094,8 @@ function renderDay(day) {
     <button class="pill-line" data-act="lights">🌇 日落 <b>${sun.set}</b>${nLights ? `・🎄 點燈 ${nLights} 處` : `・🌃 天黑 <b>${sunTimes(day.date, loc.lat, loc.lon, -6).set}</b>`}<span class="chev">›</span></button>
     <button class="hotel-line" data-act="hotel"><span class="hl-bar"></span><span class="grow"><span class="lbl">住宿資訊</span><span class="nm">${esc(hotelInfo().name)}</span><span class="sub">${esc(hotelLine)}</span></span><span class="chev">›</span></button>
     ${day.branches ? `<div class="branch-toggle" id="branchSeg">
-      <button data-b="A" class="${br === 'A' ? 'on' : ''}">A ${esc(day.branches.A)}</button>
-      <button data-b="B" class="${br === 'B' ? 'on' : ''}">B ${esc(day.branches.B)}</button></div>` : ''}
+      <button data-b="A" class="${br === 'A' ? 'on' : ''}">${esc(planName('A', day.branches.A))}</button>
+      <button data-b="B" class="${br === 'B' ? 'on' : ''}">${esc(planName('B', day.branches.B))}</button></div>` : ''}
     ${hasRain(day) ? `<div class="branch-toggle rain-toggle">
       <button data-rain="0" class="${rain ? '' : 'on'}">☀️ 晴天行程</button>
       <button data-rain="1" class="${rain ? 'on' : ''}">☔ 雨天行程<small id="rainPct"></small></button></div>` : ''}
@@ -2099,8 +2139,9 @@ function noteHtml(text) {
 
 /* 長文字用大視窗編輯（舊版「編輯內容」視窗）；Enter、Shift＋Enter 都是換行，按確定才帶回 */
 function openTextEditor(title, value, onOk) {
+  value = parenFmt(value);
   openSheet(title, `<textarea class="big-text" id="bigText">${esc(value)}</textarea>
-    <div class="small muted" style="margin-top:6px">Enter 或 Shift＋Enter 都是換行，按「確定」才會帶回表單。</div>
+    <div class="small muted" style="margin-top:6px">Enter 或 Shift＋Enter 都是換行，按「確定」才會帶回欄位。</div>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="no">取消</button><button type="button" class="btn btn-primary" data-a="ok">確定</button></div>`, (body, entry) => {
     const ta = $('#bigText', body);
     setTimeout(() => ta.focus(), 260);
@@ -2113,9 +2154,9 @@ function openTextEditor(title, value, onOk) {
   });
 }
 /* 表單裡的唯讀 textarea：點一下開大視窗 */
-function bindTextEditor(ta, title) {
+function bindTextEditor(ta, title, onSet) {
   ta.readOnly = true;
-  ta.onclick = () => openTextEditor(title, ta.value, v => { ta.value = v; });
+  ta.onclick = () => openTextEditor(title, ta.value, v => { ta.value = parenFmt(v); if (onSet) onSet(ta.value); });
 }
 
 /* 當天的日出日落＋點燈（原本攤在行程頁，設計稿 2B 收成一行） */
@@ -2158,27 +2199,21 @@ function toggleRitual(id) {
   toast(st[id] ? '✓ 已打卡' : '已取消打卡');
 }
 
-/* 內建主圖（Wikimedia Commons 實景照，授權要求標作者）；自己設了主圖就用自己的 */
-const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
-const HERO_PHOTO = {
-  d1: { by: 'そらみみ', lic: 'CC BY-SA 4.0', page: 'Kobe_Meriken_Park_Oriental_Hotel_and_Cruise_ship_%22Concerto%22_at_Kobe_Port_at_night_2.jpg' },
-  d2: { by: 'Freddo', lic: 'CC BY-SA 4.0', page: 'Harry_Potter_and_the_Forbidden_Journey_by_night_USJ.JPG' },
-  d3: { by: 'Brett Fagan', lic: 'CC0', page: 'Kobe%27s_Harborland,_Hyogo,_Japan_--_Night_View_of_Mosaic_Ferris_Wheel.jpg' },
-  d4: { by: '663highland', lic: 'CC BY 2.5', page: 'Daimaru_kobe04_1920.jpg' }
-};
+/* 內建主圖（Wikimedia Commons 實景照）。授權要求標作者：主圖上不顯示，改列在「資訊・設定 → 進階」 */
+const HERO_PHOTO = ['d1', 'd2', 'd3', 'd4'];
+const HERO_CREDIT = '主圖照片：そらみみ ( CC BY-SA 4.0 )、Freddo ( CC BY-SA 4.0 )、663highland ( CC BY 2.5 )、Brett Fagan ( CC0 )';
 // 開 APP 時先抓一次主圖，讓離線快取裡有它們
-if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => Object.keys(HERO_PHOTO).forEach(k => fetch(`hero/${k}.jpg`))).catch(() => {});
+if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => HERO_PHOTO.forEach(k => fetch(`hero/${k}.jpg`))).catch(() => {});
 function builtinHero(day) {
-  const hero = $('#hero'), p = HERO_PHOTO[day.id], art = $('.hero-art', hero);
-  if (!p || !art) return;
+  const hero = $('#hero'), art = $('.hero-art', hero);
+  if (!HERO_PHOTO.includes(day.id) || !art) return;
   const img = document.createElement('img');
   img.className = 'hero-img';
   img.alt = '';
-  img.onerror = () => { art.innerHTML = HERO_ART[day.theme] || HERO_ART.kobe; $('.hero-credit', hero)?.remove(); };
+  img.onerror = () => { art.innerHTML = HERO_ART[day.theme] || HERO_ART.kobe; };
   img.src = `hero/${day.id}.jpg`;
   art.innerHTML = '';
   art.appendChild(img);
-  hero.insertAdjacentHTML('beforeend', `<a class="hero-credit" href="${COMMONS + p.page}" target="_blank" rel="noopener">📷 ${p.by}｜${p.lic}</a>`);
 }
 
 async function applyHeroImage(day) {
@@ -2233,7 +2268,7 @@ function openDaySummary(day, br) {
     <div class="sum-big"><span><b>${sm.n}</b>站</span><span><b>${sm.ok}/${sm.res.length}</b>預約搞定</span><span class="${sm.warns.length ? 'wn' : ''}"><b>${sm.warns.length}</b>注意</span></div>
     ${sm.res.length ? `<div class="sum-h">${todo.length ? `還沒搞定的預約（${todo.length}）` : '預約都搞定了 ✓'}</div>${todo.map(resRow).join('')}
       ${done.length ? `<details class="sum-done"><summary>已搞定 ${done.length} 筆</summary>${done.map(resRow).join('')}</details>` : ''}` : ''}
-    ${sm.warns.length ? `<div class="sum-h">注意事項</div>${sm.warns.map(e => `<button class="sum-warn" data-ev="${esc(e.id)}"><span class="tm">${esc(e.label || e.time)}</span><span class="grow"><b>${esc(e.title)}</b><span class="w">⚠️ ${esc(e.warn)}</span></span></button>`).join('')}` : ''}`, (body, entry) => {
+    ${sm.warns.length ? `<div class="sum-h">注意事項</div>${sm.warns.map(e => `<button class="sum-warn" data-ev="${esc(e.id)}"><span class="tm">${esc(e.label || e.time)}</span><span class="grow"><b>${esc(e.title)}</b><span class="w">⚠️ ${nl(e.warn)}</span></span></button>`).join('')}` : ''}`, (body, entry) => {
     body.onclick = e => {
       const r = e.target.closest('[data-res]');
       const w = e.target.closest('[data-ev]');
@@ -2299,7 +2334,7 @@ function renderSunStrip(day, loc) {
     <div class="sun-row"><span>🌅 日出 <b>${s.rise}</b></span><span>🌇 日落 <b>${s.set}</b></span><span>🌃 天黑 <b>${dusk}</b></span></div>
     ${lights.map(l => `<button class="light-chip" data-light="${l.usj ? 'usj' : 'tbl'}"><div class="n">🎄 ${esc(l.name)}</div>
       <div class="small">${l.usj && shows.length ? esc(shows.map(x => x.time + ' ' + x.name).join('｜')) : esc(l.time)}</div>
-      <div class="small muted">${esc(l.status)}</div></button>`).join('')}
+      <div class="small muted">${nl(l.status)}</div></button>`).join('')}
   </div>`;
 }
 
@@ -2417,9 +2452,9 @@ function openEventDetail(day, id) {
   openSheet(t.zh, `
     <div class="det-head type-${esc(e.type)}"><span class="tm">${esc(e.label || e.time)}${e.end ? '–' + esc(e.end) : ''}</span>
       ${e.est ? '<span class="tag tag-est">預估</span>' : ''}${e.official ? '<span class="tag tag-off">官方時刻</span>' : ''}${e.booked ? '<span class="tag tag-off">已訂</span>' : ''}
-      ${e.branch && day.branches ? `<span class="tag tag-draft">${esc(e.branch)} 案</span>` : ''}<span>${ic(e.icon || t.icon)} ${esc(t.en)}</span></div>
+      ${e.branch && day.branches ? `<span class="tag tag-draft">${esc(e.branch)} 方案</span>` : ''}<span>${ic(e.icon || t.icon)} ${esc(t.en)}</span></div>
     <div class="det-title">${esc(e.title)}</div>
-    ${e.warn ? `<div class="warn">⚠️ ${esc(e.warn)}</div>` : ''}
+    ${e.warn ? `<div class="warn">⚠️ ${nl(e.warn)}</div>` : ''}
     ${rainOn(day) && e.rainNote ? `<div class="warn">☔ ${esc(e.rainNote)}</div>` : ''}
     ${e.sub ? `<div class="det-sub det-ev">${esc(e.sub)}</div>` : ''}
     ${resLocal.card ? `<div class="det-card">🔒 ${esc(resLocal.card)}</div>` : ''}
@@ -2473,14 +2508,14 @@ function openEventEditor(day, e) {
   const newId = isNew ? uid('e') : e.id;
   const pfKey = v.res || 'ev:' + newId;
   const brOpts = day.branches ? `<label class="field"><span>方案</span><select name="branch">
-      <option value="">兩案都有</option><option value="A" ${v.branch === 'A' ? 'selected' : ''}>只在 A：${esc(day.branches.A)}</option>
-      <option value="B" ${v.branch === 'B' ? 'selected' : ''}>只在 B：${esc(day.branches.B)}</option></select></label>` : '';
+      <option value="">兩案都有</option><option value="A" ${v.branch === 'A' ? 'selected' : ''}>只在 ${esc(planName('A', day.branches.A))}</option>
+      <option value="B" ${v.branch === 'B' ? 'selected' : ''}>只在 ${esc(planName('B', day.branches.B))}</option></select></label>` : '';
   openSheet(isNew ? '新增行程' : '編輯行程', `<form id="evForm">
     <div class="row2"><label class="field"><span>開始</span><input type="time" name="time" value="${esc(v.time)}" required></label>
       <label class="field"><span>結束</span><input type="time" name="end" value="${esc(v.end || '')}"></label></div>
     <label class="field"><span>類型</span><select name="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${k === v.type ? 'selected' : ''}>${t.zh}（${t.en}）</option>`).join('')}</select></label>
     <label class="field"><span>標題</span><input name="title" value="${esc(v.title)}" required></label>
-    <label class="field"><span>注意事項 ( 紅字 )</span><input name="warn" value="${esc(v.warn || '')}"></label>
+    <label class="field"><span>注意事項 ( 紅字 )</span><textarea name="warn" rows="2" class="tap-edit">${esc(v.warn || '')}</textarea></label>
     <label class="field"><span>說明</span><textarea name="sub" rows="4" class="tap-edit">${esc(v.sub || '')}</textarea></label>
     ${brOpts}
     <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>此為預估時間</label>
@@ -2490,7 +2525,7 @@ function openEventEditor(day, e) {
     <label class="field"><span>地址</span><input name="addr" value="${esc(v.addr || '')}"></label>
     <label class="field"><span>Google Maps</span><input name="map" value="${esc(v.map || '')}"></label>
     <label class="field"><span>官網 / 預約</span><input name="url" type="url" value="${esc(v.url || '')}"></label>
-    <div class="field"><span>QR / 憑證${v.res ? '；和「預約」裡的憑證是同一批' : ''}）</span><div class="pf-thumbs" id="evProofs"></div></div>
+    <div class="field"><span>QR / 憑證${v.res ? ' ( 和「預約」裡的憑證是同一批 )' : ''}</span><div class="pf-thumbs" id="evProofs"></div></div>
     <label class="field"><span>雲端連結</span><input name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(v.link || '')}" placeholder="https://…"></label>
     <label class="field"><span>備註</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="cancel">取消</button><button class="btn btn-primary">儲存</button></div>
@@ -2498,6 +2533,7 @@ function openEventEditor(day, e) {
     const f = $('#evForm', body);
     bindTextEditor(f.sub, '說明');
     bindTextEditor(f.desc, '備註');
+    bindTextEditor(f.warn, '注意事項');
     /* 圖片先放在暫存清單，按「儲存」才寫進手機；按取消不會動到原本的圖 */
     let pics = [], picsDirty = false;
     const box = $('#evProofs', body);
@@ -2561,8 +2597,8 @@ function openDayEditor(day) {
     <div class="btn-row" style="margin-top:-4px;margin-bottom:12px"><button type="button" class="btn btn-sm" data-act="photo">📷 從相簿選擇</button>
       ${v.bg ? '<button type="button" class="btn btn-sm btn-ghost" data-act="nophoto">改回插畫</button>' : ''}</div>
     <label class="check-line"><input type="checkbox" name="hasBranch" ${v.branches ? 'checked' : ''}>這天有 A / B 兩個方案</label>
-    <div class="row2"><label class="field"><span>A 方案</span><input name="brA" value="${esc(v.branches?.A || 'A 案')}"></label>
-      <label class="field"><span>B 方案</span><input name="brB" value="${esc(v.branches?.B || 'B 案')}"></label></div>
+    <label class="field"><span>A 方案</span><div class="pre-in"><b>A 方案：</b><input name="brA" value="${esc(planBare('A', v.branches?.A))}" placeholder="例：2100 搭船"></div></label>
+    <label class="field"><span>B 方案</span><div class="pre-in"><b>B 方案：</b><input name="brB" value="${esc(planBare('B', v.branches?.B))}" placeholder="例：誤點 / 停航"></div></label>
     <label class="field"><span>備註</span><textarea name="note" class="tap-edit">${esc(v.note || '')}</textarea></label>
     <label class="field"><span>地圖名稱</span><input name="mapEmbed" value="${esc(v.mapEmbed || '')}" placeholder="例：メリケンパーク"></label>
     <label class="field"><span>地圖連結</span><input name="mapLink" type="url" value="${esc(v.mapLink || '')}" placeholder="https://maps.app.goo.gl/…"></label>
@@ -2597,7 +2633,7 @@ function openDayEditor(day) {
       out.loc = fd.get('loc');
       out.theme = fd.get('theme');
       out.note = fd.get('note').trim();
-      out.branches = fd.get('hasBranch') ? { A: fd.get('brA').trim() || 'A 案', B: fd.get('brB').trim() || 'B 案' } : null;
+      out.branches = fd.get('hasBranch') ? { A: planBare('A', fd.get('brA')), B: planBare('B', fd.get('brB')) } : null;
       const mapEmbed = fd.get('mapEmbed').trim();
       const mapLink = safeUrl(fd.get('mapLink').trim());
       if (mapEmbed) out.mapEmbed = mapEmbed; else delete out.mapEmbed;
@@ -2653,12 +2689,17 @@ async function refreshRate(force = false) {
   return r;
 }
 
+/* 方案名稱只存後面那段（例：2100 搭船），前面的「A 方案：」固定由程式加 */
+const planBare = (k, v) => String(v || '').replace(new RegExp(`^\\s*${k}\\s*(?:(?:方案|案)\\s*[：:]?|[：:]|\\s(?=\\d))\\s*`), '').trim();
+const planName = (k, v) => planBare(k, v) ? `${k} 方案：${planBare(k, v)}` : `${k} 方案`;
+
 /* 記帳分類（設計稿 5C：多了「住宿」）；顏色跟行程類型一致 */
 const EXP_CATS = ['餐飲', '交通', '購物', '門票', '住宿', '其他'];
 const CAT_COLORS = { 餐飲: '#2563EB', 交通: '#EF4444', 購物: '#F97316', 門票: '#14B8A6', 住宿: '#EAB308', 其他: '#94A3B8' };
 /* 「誰的」：原則上都是 Aaron 先付，這裡只記東西是誰的、誰負責買（例：Yvonne 幫朋友代購），不算誰欠誰；欄位名沿用 payer */
 const PAYERS = ['共同', 'Aaron', 'Yvonne'];
 let expDate = '';   /* 這次開 APP 選的記帳日期；沒選過就是今天 */
+let aiDraft = '';   /* 貼上還沒匯入的收據表格；畫面重畫時不要弄丟 */
 
 /* 誰的、幣別、分類記住上一次的選擇 */
 const expPref = () => Object.assign({ payer: '共同', cur: 'JPY', cat: '餐飲' }, ui.exp);
@@ -2666,7 +2707,7 @@ const setExpPref = patch => { ui.exp = Object.assign(expPref(), patch); saveUi()
 const expCat = e => EXP_CATS.includes(e.cat) ? e.cat : '其他';
 const dateLabel = d => `${md(d)} ( ${wd(d)} )`;
 /* 2026-12-11：使用者打的日期「12/24（四）」顯示時一律換成半形「12/24 ( 四 )」，存的資料不動 */
-const wdFix = s => String(s || '').replace(/(\d{1,2}\/\d{1,2})\s*[（(]\s*([一二三四五六日])\s*[）)]\s*/g, (_, a, w) => `${a} (${w}) `).trim();
+const wdFix = s => String(s || '').replace(/(\d{1,2}\/\d{1,2})\s*[（(]\s*([一二三四五六日])\s*[）)]\s*/g, (_, a, w) => `${a} ( ${w} ) `).trim();
 const expDates = (...extra) => [...new Set([...sortedDays().map(d => d.date), nowAt(9).date, ...extra.filter(Boolean)])].sort();
 
 /* 待退稅（3B）：每筆可勾，回程照人列出清單對收據；欄位 refund */
@@ -2679,7 +2720,7 @@ function taxCardHtml() {
       mine.map(e => `<div class="le-row"><span class="grow">${esc(e.name)}<div class="small muted">${dateLabel(e.date)}</div></span><span>${expAmt(e)}</span></div>`).join('') : '';
   }).join('');
   return `<div class="card" id="taxCard"><div class="card-title">待退稅 ${list.length} 筆<span class="sp"></span><button type="button" class="btn btn-sm btn-ghost" data-tax="pick">勾選</button></div>
-    ${rows || '<div class="small muted">還沒有勾任何一筆。免稅店買的按「勾選」標起來，回程照清單對收據。</div>'}</div>`;
+    ${rows}</div>`;
 }
 function openTaxPick() {
   const all = store.get(K.exp, []);
@@ -2719,17 +2760,7 @@ function renderWalletBase() {
   const byCat = sumBy(expCat);
   const byDate = {};
   exps.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
-  const budget = +store.get(K.budget, 0) || 0;
-  const pct = budget ? Math.round(totalJ / budget * 100) : 0;
-  /* 分類長條：有預算時整條＝預算，沒預算時整條＝總支出 */
-  const scale = Math.max(budget, totalJ) || 1;
   const pend = exps.filter(e => e.pending).length;
-  const expRow = e => `<div class="exp-row ${e.pending ? 'pending' : ''}" data-exp="${esc(e.id)}" role="button" tabindex="0">
-      <div class="grow"><div class="nm">${esc(e.name)}${e.pending ? '<span class="pend-tag">待確認</span>' : ''}</div>
-        <div class="small muted">${esc([e.payer || '共同', e.for && '幫' + e.for + '買', expCat(e), e.pay, e.note].filter(Boolean).join('・'))}</div>
-        ${e.items ? `<div class="its">${esc(e.items)}</div>` : ''}</div>
-      <div class="amt">${e.cur === 'TWD' ? twd(e.amt) : yen(e.amt)}<small>${e.cur === 'TWD' ? '≈ ' + yen(e.amt / r.rate) : '≈ ' + twd(e.amt * r.rate)}</small></div>
-      <button class="x-btn" data-del="${esc(e.id)}" aria-label="刪除">✕</button></div>`;
   v.innerHTML = `
     <div class="sec-title">錢包<small>WALLET</small></div>
     <div class="card">
@@ -2761,35 +2792,24 @@ function renderWalletBase() {
     </details>
 
     <div class="card">
-      <div class="tot-lbl">總支出</div>
-      <div class="tot-big">${yen(totalJ)}</div>
-      <div class="tot-sub"><span>≈ ${twd(totalJ * r.rate)}</span></div>
-      ${totalJ ? `<button class="own-line" data-w="owners"><span class="grow">${PAYERS.filter(p => byPayer[p]).map(p => `<span>${p} <b>${yen(byPayer[p])}</b></span>`).join('・')}</span><span class="go">分開看 ›</span></button>` : ''}
-      <button class="budget" data-w="budget">
-        <div class="budget-txt">${budget
-          ? `<span>預算 ${yen(budget)}</span>${pct > 100 ? `<span class="over">超支 ${yen(totalJ - budget)}</span>` : `<span>已花 ${pct}%・剩 ${yen(budget - totalJ)}</span>`}`
-          : '<span>總預算</span><span class="go">設定 ›</span>'}</div>
-        <div class="cat-bar ${budget && pct > 100 ? 'over' : ''}">${EXP_CATS.filter(c => byCat[c] > 0).map(c => `<i style="width:${byCat[c] / scale * 100}%;background:${CAT_COLORS[c]}"></i>`).join('')}</div>
-        ${totalJ ? `<div class="cat-legend">${EXP_CATS.filter(c => byCat[c] > 0).map(c => `<span><i class="cat-dot" style="background:${CAT_COLORS[c]}"></i>${c} <b>${yen(byCat[c])}</b></span>`).join('')}</div>` : ''}
-      </button>
+      <div class="tot-row"><span class="tot-lbl">總支出</span><span class="tot-big">${yen(totalJ)}</span><span class="tot-sub">≈ ${twd(totalJ * r.rate)}</span></div>
+      ${totalJ ? `<button class="own-line" data-w="owners"><span class="grow">${PAYERS.filter(p => byPayer[p]).map(p => `<span>${p} <b>${yen(byPayer[p])}</b></span>`).join('・')}</span><span class="go">分開看 ›</span></button>
+      <div class="cat-box"><div class="cat-bar">${EXP_CATS.filter(c => byCat[c] > 0).map(c => `<i style="width:${byCat[c] / totalJ * 100}%;background:${CAT_COLORS[c]}"></i>`).join('')}</div>
+        <div class="cat-legend">${EXP_CATS.filter(c => byCat[c] > 0).map(c => `<span><i class="cat-dot" style="background:${CAT_COLORS[c]}"></i>${c} <b>${yen(byCat[c])}</b></span>`).join('')}</div></div>` : ''}
     </div>
 
     <div class="card">
-      <div class="card-title">明細<span class="sp"></span>${pend ? `<span class="pend-tag">${pend} 筆待確認</span>` : ''}</div>
-      ${exps.length ? Object.keys(byDate).sort().reverse().map(d => {
-        const sum = byDate[d].reduce((s, e) => s + toJpy(e), 0);
-        return `<div class="exp-day"><span>${dateLabel(d)}</span><span>${yen(sum)}</span></div>` + byDate[d].map(expRow).join('');
-      }).join('') : '<div class="empty">還沒有記帳</div>'}
-      <div class="small muted" style="margin-top:8px">點一筆可以修改；黃色是收據 AI 看不清楚、要對照原收據的。</div>
-      <div class="btn-row"><button class="btn btn-ghost" data-w="export">⬇︎ 匯出 CSV</button></div>
+      <button type="button" class="fold-head" data-w="list" aria-haspopup="dialog"><span>📒 明細 ${exps.length} 筆</span>${pend ? `<span class="pend-tag">${pend} 筆待確認</span>` : ''}<i>打開 ▾</i></button>
     </div>
 
     <details class="card ai-card">
       <summary>🧾 匯入收據<span class="chev">›</span></summary>
       <div class="ai-warn">拍照前先遮住卡號、會員編號、QR Code。AI 可能看錯小字，入帳前請對照原收據。</div>
-      <ol class="small" style="margin:10px 0 0 18px;color:var(--ink-2)"><li>按「複製提示詞」，連同收據照片傳給 Claude 或 ChatGPT（可以一次好幾張）。</li><li>把 AI 回覆的表格整段貼到下面，按「匯入」。</li><li>同一張收據、同一分類會合併成一筆；「誰的」用上面選的。</li></ol>
+      <ol class="small" style="margin:10px 0 0 18px;color:var(--ink-2)"><li>按「複製提示詞」，連同收據照片傳給 Claude 或 ChatGPT（可以一次好幾張）。</li><li>把 AI 回覆的表格整段貼到下面，按「匯入」。</li><li>同一張收據、同一分類會合併成一筆。</li></ol>
       <button class="btn btn-block" data-w="prompt" style="margin-top:10px">📋 複製收據整理提示詞</button>
-      <textarea id="aiPaste" class="ai-paste" placeholder="| 日期 | 店名 | 品項 | 數量 | 含稅金額 | 付款方式 | 分類 | 備註 |"></textarea>
+      <textarea id="aiPaste" class="ai-paste" placeholder="點一下打開大視窗貼上&#10;| 日期 | 店名 | 品項 | 數量 | 含稅金額 | 付款方式 | 分類 | 備註 |">${esc(aiDraft)}</textarea>
+      <div class="chip-lbl" style="margin-top:10px">這批收據記在誰名下</div>
+      <div class="chip-row">${PAYERS.map(p => `<button type="button" class="chip ${p === pf.payer ? 'on' : ''}" data-payer="${p}">${p}</button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-w="ai-import" style="margin-top:8px">⬆︎ 匯入表格到記帳</button>
     </details>
 
@@ -2827,6 +2847,7 @@ function renderWalletBase() {
     toast(cur.locked ? '匯率已鎖定，不再自動更新' : '已解鎖，有網路時會自動抓最新匯率');
     renderWallet();
   };
+  bindTextEditor($('#aiPaste'), '收據表格', val => { aiDraft = val; });
   $('#expDateSel').onchange = e => { expDate = e.target.value; };
   $('#expCatSel').onchange = e => setExpPref({ cat: e.target.value });
   $('#expForm').onsubmit = e => {
@@ -2848,38 +2869,69 @@ function renderWalletBase() {
     const cu = e.target.closest('[data-cur]');
     if (pay || cu) {
       setExpPref(pay ? { payer: pay.dataset.payer } : { cur: cu.dataset.cur });
-      $$(pay ? '[data-payer]' : '[data-cur]', v).forEach(b => b.classList.toggle('on', b === (pay || cu)));
+      $$(pay ? '[data-payer]' : '[data-cur]', v).forEach(b => b.classList.toggle('on', pay ? b.dataset.payer === pay.dataset.payer : b === cu));
       if (cu) $('.amt-in', v).placeholder = cu.dataset.cur === 'TWD' ? '台幣' : '日幣';
       return;
     }
-    const d = e.target.closest('[data-del]');
-    if (d) {
-      if (!(await askConfirm('刪除這筆？', '刪除'))) return;
-      store.set(K.exp, store.get(K.exp, []).filter(x => x.id !== d.dataset.del));
-      return renderWallet();
-    }
-    const row = e.target.closest('[data-exp]');
-    if (row) return openExpEditor(row.dataset.exp);
     const w = e.target.closest('[data-w]');
     if (!w) return;
     const act = w.dataset.w;
-    if (act === 'budget') openBudget();
+    if (act === 'list') openExpList();
     else if (act === 'owners') openOwners();
-    else if (act === 'export') exportExpCsv();
     else if (act === 'prompt') { await copyText(RECEIPT_PROMPT); toast('已複製提示詞，傳給 AI 時記得附上收據照片'); }
-    else if (act === 'ai-import') { if (await importReceipt($('#aiPaste').value)) renderWallet(); }
+    else if (act === 'ai-import') { if (await importReceipt($('#aiPaste').value)) { aiDraft = ''; renderWallet(); } }
     else if (act === 'clear') {
       if (!store.get(K.exp, []).length) return toast('沒有資料');
       if (await askConfirm('清除全部記帳？建議先匯出 CSV。', '全部清除')) { store.set(K.exp, []); renderWallet(); }
     }
   };
-  v.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-exp]')) openExpEditor(e.target.dataset.exp); };
+  v.onkeydown = null;
   if (!r.locked && (!r.ts || Date.now() - r.ts > 6 * 3600e3)) {
     refreshRate().then(nr => {
       const typing = document.activeElement && document.activeElement.closest('#view-wallet input, #view-wallet select, #view-wallet textarea');
       if (nr.ts !== r.ts && ui.view === 'wallet' && !sheets.length && !typing) renderWallet();
     });
   }
+}
+
+/* 明細（2026-12-12）：記帳頁只留一列，點開才在小視窗裡看全部，頁面不會愈拉愈長 */
+function expListHtml() {
+  const r = getRate();
+  const exps = store.get(K.exp, []);
+  const toJpy = e => e.cur === 'TWD' ? e.amt / r.rate : e.amt;
+  const byDate = {};
+  exps.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const expRow = e => `<div class="exp-row ${e.pending ? 'pending' : ''}" data-exp="${esc(e.id)}" role="button" tabindex="0">
+      <div class="grow"><div class="nm">${esc(e.name)}${e.pending ? '<span class="pend-tag">待確認</span>' : ''}</div>
+        <div class="small muted">${esc([e.payer || '共同', e.for && '幫' + e.for + '買', expCat(e), e.pay, e.note].filter(Boolean).join('・'))}</div>
+        ${e.items ? `<div class="its">${esc(e.items)}</div>` : ''}</div>
+      <div class="amt">${e.cur === 'TWD' ? twd(e.amt) : yen(e.amt)}<small>${e.cur === 'TWD' ? '≈ ' + yen(e.amt / r.rate) : '≈ ' + twd(e.amt * r.rate)}</small></div>
+      <button class="x-btn" data-del="${esc(e.id)}" aria-label="刪除">✕</button></div>`;
+  return `${exps.length ? Object.keys(byDate).sort().reverse().map(d => {
+      const sum = byDate[d].reduce((t, e) => t + toJpy(e), 0);
+      return `<div class="exp-day"><span>${dateLabel(d)}</span><span>${yen(sum)}</span></div>` + byDate[d].map(expRow).join('');
+    }).join('') : '<div class="empty">還沒有記帳</div>'}
+    <div class="small muted" style="margin-top:8px">點一筆可以修改；黃色是收據 AI 看不清楚、要對照原收據的。</div>
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-w="export">⬇︎ 匯出 CSV</button></div>`;
+}
+function openExpList() {
+  openSheet('明細', '', body => {
+    const draw = () => { body.innerHTML = expListHtml(); };
+    draw();
+    body.onclick = async e => {
+      const d = e.target.closest('[data-del]');
+      if (d) {
+        if (!(await askConfirm('刪除這筆？', '刪除'))) return;
+        store.set(K.exp, store.get(K.exp, []).filter(x => x.id !== d.dataset.del));
+        draw(); renderWallet();
+        return;
+      }
+      const row = e.target.closest('[data-exp]');
+      if (row) return openExpEditor(row.dataset.exp, draw);
+      if (e.target.closest('[data-w=export]')) exportExpCsv();
+    };
+    body.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-exp]')) openExpEditor(e.target.dataset.exp, draw); };
+  });
 }
 
 /* 匯率小視窗：手動輸入（並鎖定）或抓最新 */
@@ -2910,30 +2962,9 @@ function openRateSheet() {
   });
 }
 
-/* 總預算小視窗（8-1） */
-function openBudget() {
-  const cur = +store.get(K.budget, 0) || 0;
-  const rate = getRate().rate;
-  openSheet('總預算', `<form id="bgForm">
-    <label class="field"><span>兩人這趟的總預算（日幣）</span><input name="b" inputmode="numeric" value="${cur || ''}" placeholder="例：200000"></label>
-    <div class="small muted" id="bgTwd">${cur ? '≈ ' + twd(cur * rate) : '台幣記的帳會照匯率換成日幣計算。'}</div>
-    <div class="btn-row">${cur ? '<button type="button" class="btn btn-ghost" data-a="clear">不設預算</button>' : ''}<button class="btn btn-primary">儲存</button></div></form>`, (body, entry) => {
-    const inp = $('[name=b]', body);
-    inp.oninput = () => { const n = parseInt(inp.value.replace(/[^\d]/g, ''), 10); $('#bgTwd', body).textContent = n ? '≈ ' + twd(n * rate) : ''; };
-    $('#bgForm', body).onsubmit = e => {
-      e.preventDefault();
-      const n = parseInt(inp.value.replace(/[^\d]/g, ''), 10) || 0;
-      store.set(K.budget, n);
-      closeSheet(entry);
-      renderWallet();
-    };
-    const clr = $('[data-a=clear]', body);
-    if (clr) clr.onclick = () => { store.set(K.budget, 0); closeSheet(entry); renderWallet(); };
-  });
-}
 
 /* 修改一筆；「待確認」的也在這裡對照原收據補完（9/15 記帳設計稿 3B） */
-function openExpEditor(id) {
+function openExpEditor(id, after = () => {}) {
   const e = store.get(K.exp, []).find(x => x.id === id);
   if (!e) return;
   const sel = (name, opts, val) => `<select name="${name}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -2963,13 +2994,13 @@ function openExpEditor(id) {
       store.set(K.exp, list);
       closeSheet(entry);
       toast(e.pending ? '已確認入帳' : '已修改');
-      renderWallet();
+      renderWallet(); after();
     };
     $('[data-a=del]', body).onclick = async () => {
       if (!(await askConfirm(`刪除「${e.name}」？`, '刪除'))) return;
       store.set(K.exp, store.get(K.exp, []).filter(y => y.id !== id));
       closeSheet(entry);
-      renderWallet();
+      renderWallet(); after();
     };
   });
 }
@@ -2985,7 +3016,7 @@ function openOwners() {
     const mine = exps.filter(e => (e.payer || '共同') === p).sort((a, b) => a.date.localeCompare(b.date) || a.ts - b.ts);
     if (!mine.length) return '';
     const head = `<div class="own-head"><b>${p === '共同' ? '共同' : p + ' 的'}</b><span>${mine.length} 筆・${yen(sum(mine))}<small>≈ ${twd(sum(mine) * r.rate)}</small></span></div>`;
-    if (p === '共同') return `<div class="card">${head}<div class="small muted">逐筆在記帳頁的明細。</div></div>`;
+    if (p === '共同') return `<div class="card">${head}<div class="small muted">逐筆請看記帳頁的「明細」。</div></div>`;
     const fors = [...new Set(mine.map(e => e.for || ''))].sort();
     return `<div class="card">${head}${fors.map(f => {
       const arr = mine.filter(e => (e.for || '') === f);
@@ -3093,7 +3124,7 @@ async function importReceipt(text) {
   if (!recs.length) { toast('表格裡沒有可以匯入的資料'); return false; }
   const pend = recs.filter(r => r.pending).length;
   const sum = recs.reduce((s, r) => s + r.amt, 0);
-  const msg = `匯入 ${recs.length} 筆，合計 ${yen(sum)}（同一張收據、同一分類合併成一筆）。\n「誰的」記為「${pf.payer}」，之後可以點那一筆修改。` +
+  const msg = `匯入 ${recs.length} 筆，合計 ${yen(sum)}（同一張收據、同一分類合併成一筆）。\n記在「${pf.payer}」名下，之後可以到「明細」點那一筆修改。` +
     (pend ? `\n其中 ${pend} 筆有「待確認」，會用黃底標示：對照原收據點一下補上。` : '');
   if (!(await askConfirm(msg, '匯入', false))) return false;
   store.set(K.exp, store.get(K.exp, []).concat(recs));
@@ -3112,26 +3143,17 @@ function ritProgress() {
 
 function renderTools() {
   const v = $('#view-tools');
-  const rp = ritProgress();
-  const local = store.get(K.res, {});
-  const pfRes = proofEntries(local);
-  const pfN = pfRes.reduce((s, r) => s + proofCount(r.id, local), 0);
-  const tiles = [
-    ['redline', 'block', '過敏紅線卡', '全螢幕日文卡：玉ねぎ／タロイモ完全NG＋兩人飲食喜好', 'hot'],
-    ['med', 'med', '緊急醫療卡', '血型、常用藥、保險、緊急聯絡人＋「請叫救護車」', 'sky'],
-    /* 2026-12-08：依旅途中使用頻率排序；「交通卡片」與「交通速查」合併成「交通」 */
-    ['menu', 'food', '菜單・看板翻譯', '拍照請 AI 翻譯，並標出玉ねぎ／芋頭／生食'],
-    ['phrase', 'chat', '指差し会話', '點一下放大給店員看'],
-    ['trans', 'taxi', '交通', '給司機看的目的地・路線速查'],
-    ['proofs', 'ticket', '憑證夾', pfN ? `${pfRes.length} 筆預約・${pfN} 張，依日期排好` : '訂位確認、電子票（截圖或 PDF），依日期排好'],
-    ['maps', 'map', '離線地圖截圖', '先存截圖，沒網路也能看'],
-    ['sun', 'sunset', '日落・點燈', '每日日落時刻＋燈飾時間'],
-    ['usj', 'globe', 'USJ 聖誕', '聖誕亮點、演出場次、官方 App'],
-    ['rituals', 'ramen', '儀式清單', `拉麵 ×${rp.a}・下午茶 ×${rp.y}｜${rp.done}/${rp.total}`]
-  ];
-  v.innerHTML = `<div class="sec-title">工具<small>TOOLS</small></div><div class="tiles">${tiles.map(([k, icon, nm, ds, cls = '']) =>
-    `<button class="tile ${cls}" data-t="${k}"><span class="ic">${ic(icon)}</span><span class="nm">${esc(nm)}</span><span class="ds">${esc(ds)}</span></button>`).join('')}</div>`;
+  /* 2026-12-12：常用的 6 個直接列，其他收在「更多」；卡片只留圖示和名稱 */
+  const main = [['redline', 'block', '過敏紅線卡', 'hot'], ['med', 'med', '緊急醫療卡', 'sky'], ['menu', 'food', '菜單翻譯'],
+    ['phrase', 'chat', '指差し会話'], ['trans', 'taxi', '交通'], ['proofs', 'ticket', '憑證夾']];
+  const more = [['maps', 'map', '離線地圖'], ['sun', 'sunset', '日落・點燈'], ['usj', 'globe', 'USJ 聖誕'], ['rituals', 'ramen', '儀式清單']];
+  const grid = list => `<div class="tiles">${list.map(([k, icon, nm, cls = '']) =>
+    `<button class="tile ${cls}" data-t="${k}"><span class="ic">${ic(icon)}</span><span class="nm">${esc(nm)}</span></button>`).join('')}</div>`;
+  const open = openFold.has('tools-more');
+  v.innerHTML = `<div class="sec-title">工具<small>TOOLS</small></div>${grid(main)}
+    <button type="button" class="btn btn-ghost btn-block" data-more aria-expanded="${open}" style="margin-top:12px">${open ? '收合 ▴' : '更多 ▾'}</button>${open ? grid(more) : ''}`;
   v.onclick = e => {
+    if (e.target.closest('[data-more]')) { open ? openFold.delete('tools-more') : openFold.add('tools-more'); return renderTools(); }
     const t = e.target.closest('[data-t]');
     if (!t) return;
     ({ redline: openRedLine, med: openMedical, rituals: openRituals, usj: openUsj, sun: openSunLights, phrase: openPhrases, menu: openMenuHelper, trans: openTransport, maps: openMapShots, proofs: openProofFolder })[t.dataset.t]();
@@ -3178,15 +3200,13 @@ ${rules}
 function openMenuHelper() {
   let who = 'all';
   const draw = body => {
-    body.innerHTML = `<div class="ai-warn">AI 看得到菜名，看不到醬汁、高湯、鐵板裡藏的食材，也可能看錯小字。<b>過敏相關一律以問店員為準</b>，下面可以直接開紅線卡。</div>
-      <ol class="small" style="margin:10px 0 0 18px;color:var(--ink-2)"><li>選這次要避開誰的紅線，按「複製提示詞」。</li><li>打開 ChatGPT、Gemini 或 Claude，貼上提示詞，再附上菜單或看板的照片。</li><li>看 AI 回的表格；🚫、⚠️ 的品項點餐前用紅線卡或指差し会話跟店員確認。</li></ol>
-      <div class="chip-lbl" style="margin-top:12px">這次要避開誰的紅線</div>
+    body.innerHTML = `<div class="chip-lbl">避開誰的紅線</div>
       <div class="menu-who">${[['all', '兩人'], ['A', 'Aaron'], ['Y', 'Yvonne']].map(([k, l]) => `<button data-who="${k}" class="${k === who ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <button class="btn btn-primary btn-block" data-m="copy" style="margin-top:10px">📋 複製菜單翻譯提示詞</button>
+      <button class="btn btn-primary btn-block" data-m="copy" style="margin-top:10px">📋 複製提示詞</button>
       <div class="btn-row"><button class="btn btn-red" data-m="redline">${ic('block')} 紅線卡</button><button class="btn" data-m="phrase">${ic('chat')} 指差し会話</button></div>
-      <details class="menu-prev" style="margin-top:12px"><summary class="small muted" style="cursor:pointer">看提示詞內容</summary><pre class="small" style="white-space:pre-wrap;margin:8px 0 0;color:var(--ink-2)">${esc(menuPrompt(who))}</pre></details>`;
+      <div class="small muted" style="margin-top:10px">貼給 AI，附上菜單照片。過敏以店員回答為準。</div>`;
   };
-  openSheet('菜單・看板翻譯', '', body => {
+  openSheet('菜單翻譯', '', body => {
     draw(body);
     body.onclick = async e => {
       const w = e.target.closest('[data-who]');
@@ -3223,11 +3243,10 @@ function openMedical() {
       <p class="fc-zh" style="border:0;padding:0;margin-top:4px">請幫我叫救護車</p>
       <dl class="med-dl">
         <dt class="ja">食物アレルギー<small>過敏、不能吃</small></dt><dd class="ja ng">${esc(p.ng)}</dd>
-        ${MED_FIELDS.map(([f, ja, zh]) => `<dt class="ja">${ja}<small>${zh}</small></dt><dd>${m[f] ? esc(m[f]) : '<span class="empty-v">還沒填</span>'}</dd>`).join('')}
+        ${MED_FIELDS.map(([f, ja, zh]) => `<dt class="ja">${ja}<small>${zh}</small></dt><dd>${m[f] ? nl(m[f]) : '<span class="empty-v">還沒填</span>'}</dd>`).join('')}
       </dl>
       <div class="med-tel"><a href="tel:119">🚑 119 救急・消防</a><a href="tel:110">🚓 110 警察</a></div>
-      <button class="btn btn-ghost btn-block" data-med-edit="${k}" style="margin-top:14px">${ic('edit')} 編輯 ${esc(p.name)} 的資料</button>
-      ;
+      <button class="btn btn-ghost btn-block" data-med-edit="${k}" style="margin-top:14px">${ic('edit')} 編輯 ${esc(p.name)} 的資料</button>`;
   }, [['A', 'Aaron'], ['Y', 'Yvonne']]);
   card.el.addEventListener('click', e => {
     const b = e.target.closest('[data-med-edit]');
@@ -3287,7 +3306,7 @@ function openRituals() {
     const { done, total } = ritProgress();
     const ed = listEdit === 'rit';
     const item = r => {
-      const txt = `<span class="grow"><div class="ttl">${esc(r.icon || (r.who === 'Yvonne' ? '☕' : '🍜'))} ${esc(r.label)}</div><div class="small muted">${esc(r.sub || '')}${st[r.id] ? '・' + fmtTs(st[r.id]) : ''}</div></span>`;
+      const txt = `<span class="grow"><div class="ttl">${esc(r.icon || (r.who === 'Yvonne' ? '☕' : '🍜'))} ${esc(r.label)}</div><div class="small muted">${nl(r.sub || '')}${st[r.id] ? '・' + fmtTs(st[r.id]) : ''}</div></span>`;
       return ed ? `<div class="le-row">${txt}${leTools('rit', r.id)}</div>`
         : `<button class="list-row ${st[r.id] ? 'done' : ''}" data-r="${esc(r.id)}" style="width:100%;text-align:left"><span class="chk ${st[r.id] ? 'on' : ''}">${st[r.id] ? '✓' : ''}</span>${txt}</button>`;
     };
@@ -3338,7 +3357,7 @@ function openUsj() {
       <div class="card"><div class="card-title">聖誕亮點<span class="sp"></span>${leToggle('usjHl')}</div>
         <div class="small muted" style="margin:-4px 0 4px">打勾＝看過</div>
         ${hl.map(h => {
-          const txt = `<span class="grow"><div class="ttl ja">${esc(h.name)}</div><div class="small muted">${esc(h.desc || '')}</div></span>`;
+          const txt = `<span class="grow"><div class="ttl ja">${esc(h.name)}</div><div class="small muted">${nl(h.desc || '')}</div></span>`;
           return ed ? `<div class="le-row">${txt}${leTools('usjHl', h.id)}</div>`
             : `<button class="list-row ${seen[h.id] ? 'done' : ''}" data-seen="${esc(h.id)}" style="width:100%;text-align:left"><span class="chk ${seen[h.id] ? 'on' : ''}">${seen[h.id] ? '✓' : ''}</span>${txt}</button>`;
         }).join('') || '<div class="empty">還沒有亮點</div>'}
@@ -3414,7 +3433,7 @@ function openSunLights() {
       ${l.place ? `<div class="small">${esc(l.place)}</div>` : ''}
       ${l.time ? `<div style="font-weight:800;margin-top:4px">${esc(l.time)}</div>` : ''}
       ${l.usj && shows.length ? `<div class="small" style="margin-top:4px">你的備忘：${esc(shows.map(x => x.time + ' ' + x.name).join('｜'))}</div>` : ''}
-      ${l.status ? `<div class="small muted" style="margin-top:4px">${esc(l.status)}</div>` : ''}
+      ${l.status ? `<div class="small muted" style="margin-top:4px">${nl(l.status)}</div>` : ''}
       ${ed ? `<div class="btn-row" style="justify-content:flex-end">${leTools('light', l.id)}</div>`
         : l.url ? `<div class="btn-row"><a class="btn btn-sm btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener">來源</a></div>` : ''}</div>`).join('')}
     ${ed ? leAdd('light', { dates: [] }) : ''}`;
@@ -3459,8 +3478,8 @@ function openPhrases() {
     body.innerHTML = `<div class="cat-tabs">${cats.map(c => `<button data-cat="${esc(c)}" class="${c === ui.phraseCat ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
       <div class="sec-row" style="margin:0 2px 10px"><span class="small muted" style="flex:1">點任一句 → 全螢幕放大給對方看</span>${leToggle('phrase')}</div>
       <div class="card">${all.filter(p => p.cat === ui.phraseCat).map(p => ed
-        ? `<div class="le-row"><span class="grow"><div class="small muted">${esc(p.zh)}</div><div class="ja" style="font-weight:700;color:var(--navy)">${esc(p.ja)}</div></span>${leTools('phrase', p.id)}</div>`
-        : `<button class="phrase" data-ph="${esc(p.id)}"><div class="zh">${esc(p.zh)}</div><div class="jp ja">${esc(p.ja)}</div></button>`).join('') || '<div class="empty">這個分類還沒有句子</div>'}
+        ? `<div class="le-row"><span class="grow"><div class="small muted">${nl(p.zh)}</div><div class="ja" style="font-weight:700;color:var(--navy)">${nl(p.ja)}</div></span>${leTools('phrase', p.id)}</div>`
+        : `<button class="phrase" data-ph="${esc(p.id)}"><div class="zh">${nl(p.zh)}</div><div class="jp ja">${nl(p.ja)}</div></button>`).join('') || '<div class="empty">這個分類還沒有句子</div>'}
         ${ed ? leAdd('phrase', { cat: ui.phraseCat }) : ''}</div>`;
   };
   openSheet('指差し会話 POINT & SPEAK', '', body => {
@@ -3471,7 +3490,7 @@ function openPhrases() {
       if (c) { ui.phraseCat = c.dataset.cat; saveUi(); return draw(body); }
       const p = e.target.closest('[data-ph]');
       const it = p && getList('phrase').find(x => x.id === p.dataset.ph);
-      if (it) openFullCard(() => `<div class="fc-big ja" style="font-size:clamp(28px,8.5vw,42px)">${esc(it.ja)}</div><p class="fc-zh">${esc(it.zh)}</p>`);
+      if (it) openFullCard(() => `<div class="fc-big ja" style="font-size:clamp(28px,8.5vw,42px)">${nl(it.ja)}</div><p class="fc-zh">${nl(it.zh)}</p>`);
     };
   });
 }
@@ -3479,16 +3498,16 @@ function openPhrases() {
 /* 交通卡片（給司機看） */
 function showTaxiCard(t) {
   openFullCard(() => `<span class="fc-badge blue ja">🚕 タクシー</span>
-    <div class="fc-big ja" style="font-size:clamp(26px,8vw,40px)">${esc(t.ja)}</div>
-    ${t.sub ? `<div class="fc-sub ja">${esc(t.sub)}</div>` : ''}
-    <p class="fc-zh">${esc(t.zh)}</p>`);
+    <div class="fc-big ja" style="font-size:clamp(26px,8vw,40px)">${nl(t.ja)}</div>
+    ${t.sub ? `<div class="fc-sub ja">${nl(t.sub)}</div>` : ''}
+    <p class="fc-zh">${nl(t.zh)}</p>`);
 }
 function openTaxi() {
   listEdit = null;
   const draw = body => {
     const row = (name, it, attr) => listEdit === name
-      ? `<div class="le-row"><span class="grow"><div class="small muted">${esc(it.zh)}</div><div class="ja" style="font-weight:700;color:var(--navy)">${esc(it.ja)}</div></span>${leTools(name, it.id)}</div>`
-      : `<button class="phrase" ${attr}="${esc(it.id)}"><div class="zh">${esc(it.zh)}</div><div class="jp ja">${esc(it.ja)}</div></button>`;
+      ? `<div class="le-row"><span class="grow"><div class="small muted">${nl(it.zh)}</div><div class="ja" style="font-weight:700;color:var(--navy)">${nl(it.ja)}</div></span>${leTools(name, it.id)}</div>`
+      : `<button class="phrase" ${attr}="${esc(it.id)}"><div class="zh">${nl(it.zh)}</div><div class="jp ja">${nl(it.ja)}</div></button>`;
     body.innerHTML = `
       <div class="card"><div class="card-title">給司機看：目的地<span class="sp"></span>${leToggle('taxi')}</div>
         ${getList('taxi').map(t => row('taxi', t, 'data-taxi')).join('')}${listEdit === 'taxi' ? leAdd('taxi') : ''}</div>
@@ -3505,7 +3524,7 @@ function openTaxi() {
       const tx = t && getList('taxi').find(x => x.id === t.dataset.taxi);
       const pp = p && getList('pay').find(x => x.id === p.dataset.pay);
       if (tx) showTaxiCard(tx);
-      if (pp) openFullCard(() => `<div class="fc-big ja">${esc(pp.ja)}</div><p class="fc-zh">${esc(pp.zh)}</p>`);
+      if (pp) openFullCard(() => `<div class="fc-big ja">${nl(pp.ja)}</div><p class="fc-zh">${nl(pp.zh)}</p>`);
     };
   });
 }
@@ -3570,8 +3589,8 @@ function openTransit() {
     const list = getList('transit');
     body.innerHTML = `<div class="card"><div class="card-title">速查表<span class="sp"></span>${leToggle('transit')}</div>
       ${listEdit === 'transit'
-        ? list.map(t => `<div class="le-row"><span class="grow"><div class="ttl">${esc(t.k)}</div><div class="small muted">${esc(t.v)}</div></span>${leTools('transit', t.id)}</div>`).join('') + leAdd('transit')
-        : `<dl class="kv">${list.map(t => `<dt>${esc(t.k)}</dt><dd>${esc(t.v)}</dd>`).join('')}</dl>`}</div>
+        ? list.map(t => `<div class="le-row"><span class="grow"><div class="ttl">${nl(t.k)}</div><div class="small muted">${nl(t.v)}</div></span>${leTools('transit', t.id)}</div>`).join('') + leAdd('transit')
+        : `<dl class="kv">${list.map(t => `<dt>${nl(t.k)}</dt><dd>${nl(t.v)}</dd>`).join('')}</dl>`}</div>
       <div class="card"><div class="card-title">常用地點</div><div class="btn-row">
         ${TRANSIT_SPOTS.map(s => `<a class="btn btn-sm" href="${mapUrl(s)}" target="_blank" rel="noopener">${esc(s)}</a>`).join('')}
       </div></div>`;
@@ -3635,7 +3654,7 @@ function renderInfo() {
   const emgBody = () => `
       ${getList('emg').map(c => edEmg
         ? `<div class="le-row"><span style="font-size:22px;width:30px;text-align:center">${esc(c.icon || '☎️')}</span><span class="grow"><div class="ttl">${esc(c.name)}</div><div class="small muted">${esc(c.num)}</div></span>${leTools('emg', c.id)}</div>`
-        : `<a class="tel" href="${telHref(c.num)}"><span class="ico">${esc(c.icon || '☎️')}</span><span class="grow"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.sub || '')}</div></span><span class="num">${esc(c.num)}</span></a>`).join('')}
+        : `<a class="tel" href="${telHref(c.num)}"><span class="ico">${esc(c.icon || '☎️')}</span><span class="grow"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${nl(c.sub || '')}</div></span><span class="num">${esc(c.num)}</span></a>`).join('')}
       ${edEmg ? leAdd('emg') : ''}
       ${contacts.map(c => `<div class="tel"><span class="ico">👤</span><a class="grow" href="${telHref(c.num)}" style="text-decoration:none"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.num)}</div></a><button class="x-btn" data-delcontact="${esc(c.id)}" aria-label="刪除">✕</button></div>`).join('')}
       <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="add-contact">＋</button>
@@ -3644,13 +3663,13 @@ function renderInfo() {
   const settings = () => `
     <div class="emg-wrap" style="margin-top:14px">${foldHtml('emg', '🚨 緊急聯絡', emgBody, { tool: leToggle('emg') })}</div>
 
-    <div class="sec-title">顯示設定</div>
+    <div class="sec-title">顯示設定<small>DISPLAY</small></div>
     ${foldHtml('disp', '日間 / 夜覽', () => `<div class="btn-row" style="margin-top:0">
         <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 日間模式' : '🌙 夜覽模式'}</button>
         <button class="btn" data-act="disp-font">🔠 字體大小：${FONT_LABELS[disp.fs] || FONT_LABELS[0]}</button>
       </div>`)}
 
-    <div class="sec-title">同步</div>
+    <div class="sec-title">同步<small>SYNC</small></div>
     <div class="card">
       <div class="btn-row" style="margin-top:0">
         <button class="btn btn-primary" data-act="cloud-up">☁️ 上傳雲端</button>
@@ -3672,7 +3691,8 @@ function renderInfo() {
       </div>`)}
     <div style="margin-top:14px">${foldHtml('adv', '⚙️ 進階', () => `
       <div class="small muted" style="margin-bottom:8px">重置會清掉這台手機上所有改過的資料，建議先「 匯出備份 」。</div>
-      <button class="btn btn-danger btn-block" data-act="reset">重置 APP</button>`)}</div>`;
+      <button class="btn btn-danger btn-block" data-act="reset">重置 APP</button>
+      <div class="small muted" style="margin-top:12px">${esc(HERO_CREDIT)}</div>`)}</div>`;
   v.innerHTML = banner + (tab === 'set' ? settings() : book());
   renderQr();
   renderOfflineStatus();
@@ -3737,7 +3757,10 @@ function hotelInfo() {
   HOTEL_ROWS.forEach(k => { base[k] = rows[k] || ''; });
   base['訂房平台'] = (item.how || '').split('｜')[0];
   base['櫃台'] = '到 23:00';
-  return Object.assign(base, store.get(K.hotel, {}));
+  const saved = store.get(K.hotel, {});
+  /* 2026-12-12 欄位改名「櫃台受理」→「櫃台」，舊手機裡改過的值要接過來 */
+  if (saved['櫃台受理'] !== undefined && saved['櫃台'] === undefined) saved['櫃台'] = saved['櫃台受理'];
+  return Object.assign(base, saved);
 }
 const HOTEL_FIELDS = [['name', '飯店名稱'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'CHECK-IN'], ['checkOut', 'CHECK-OUT'],
   ...HOTEL_ROWS.map(k => [k, k]), ['tip', '提醒']];
@@ -3890,6 +3913,7 @@ function openProofFolder() {
 /* 飯店再確認信（5B）：姓名、平台、房型自己填，確認號用上面那一格；日期與人數照這趟行程 */
 /* 私人備註大視窗：按「儲存」才寫入；改過再按取消、✕ 或背景會先問 */
 function openNoteEditor(value, onSave, title = '私人備註', msg = '備註已儲存') {
+  value = parenFmt(value);
   openSheet(title, `<textarea class="big-text" id="noteText">${esc(value)}</textarea>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-a="no">取消</button><button type="button" class="btn btn-primary" data-a="ok">儲存</button></div>`, (body, entry) => {
     const ta = $('#noteText', body);
@@ -3960,7 +3984,7 @@ function resHeroHtml(r, h, loc) {
   if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}<span class="rd-date">📅 ${esc(dt)}</span></div><div class="rd-nmrow fl"><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>${code}</div>
     <div class="rd-tiles"><div class="rd-tile"><small>起飛 ${esc(t[2])}</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>抵達 ${esc(t[4])}</small><b>${esc(hm(t[5]))}</b></div></div>
     ${bag ? `<div class="rd-addr"><span>🧳</span><span style="white-space:pre-wrap">${esc(bag)}</span></div>` : ''}</div>`;
-  return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(wdFix(r.when))}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
+  return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(wdFix(r.when))}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${nl(r.how)}</span></div>` : ''}${code}</div>`;
 }
 
 /* 預約小視窗：平時是閱讀版（主卡、資訊、底部按鈕），右上角 ✎ 切到編輯畫面（狀態、確認號、憑證、備註；住宿再加住宿資料） */
@@ -3991,9 +4015,9 @@ function openResDetail(id, hotelActions = true, editing = false) {
       let info = '', acts = '';
       if (isHotel) {
         const rows = HOTEL_ROWS.filter(k => h[k]).map(k => `<div class="rd-r"><i>${k}</i><div class="${k === '交通' ? 'ja' : ''}">${String(h[k]).split(k === '交通' ? /\n|｜/ : /\n/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join('')}</div></div>`).join('');
-        info = `${rows ? `<div class="rd-info">${rows}</div>` : ''}${h.tip ? `<div class="note" style="margin-top:12px">${esc(h.tip)}</div>` : ''}`;
+        info = `${rows ? `<div class="rd-info">${rows}</div>` : ''}${h.tip ? `<div class="note" style="margin-top:12px">${nl(h.tip)}</div>` : ''}`;
         acts = `<a class="rd-b p" href="${mapUrl(HOTEL.map || h.name)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>
-          ${HOTEL.url ? `<a class="rd-b" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網  / 預約</a>` : ''}
+          ${HOTEL.url ? `<a class="rd-b" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網 / 預約</a>` : ''}
           <button type="button" class="rd-b" data-a="taxi">${ic('taxi')} 給司機看</button><a class="rd-b" href="${telHref(h.phone)}">${ic('phone')} 撥打</a>`;
       } else {
         acts = `${r.url ? `<a class="rd-b p" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} ${r.icon === 'flight' ? '官網 / 預約' : '預約頁'}</a>` : ''}
@@ -4517,6 +4541,7 @@ function init() {
   }
 }
 init();
+watchParens();
 </script>
 </body>
 </html>
