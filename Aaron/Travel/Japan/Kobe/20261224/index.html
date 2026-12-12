@@ -2201,7 +2201,7 @@ function toggleRitual(id) {
 
 /* 內建主圖（Wikimedia Commons 實景照）。授權要求標作者：主圖上不顯示，改列在「資訊・設定 → 進階」 */
 const HERO_PHOTO = ['d1', 'd2', 'd3', 'd4'];
-const HERO_CREDIT = '主圖照片：そらみみ ( CC BY-SA 4.0 )、Freddo ( CC BY-SA 4.0 )、663highland ( CC BY 2.5 )、Brett Fagan ( CC0 )';
+// 主圖照片：そらみみ ( CC BY-SA 4.0 )、Freddo ( CC BY-SA 4.0 )、663highland ( CC BY 2.5 )、Brett Fagan ( CC0 )
 // 開 APP 時先抓一次主圖，讓離線快取裡有它們
 if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => HERO_PHOTO.forEach(k => fetch(`hero/${k}.jpg`))).catch(() => {});
 function builtinHero(day) {
@@ -3692,7 +3692,7 @@ function renderInfo() {
     <div style="margin-top:14px">${foldHtml('adv', '⚙️ 進階', () => `
       <div class="small muted" style="margin-bottom:8px">重置會清掉這台手機上所有改過的資料，建議先「 匯出備份 」。</div>
       <button class="btn btn-danger btn-block" data-act="reset">重置 APP</button>
-      <div class="small muted" style="margin-top:12px">${esc(HERO_CREDIT)}</div>`)}</div>`;
+      `)}</div>`;
   v.innerHTML = banner + (tab === 'set' ? settings() : book());
   renderQr();
   renderOfflineStatus();
