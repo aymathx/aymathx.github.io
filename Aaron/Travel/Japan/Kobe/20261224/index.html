@@ -1663,7 +1663,7 @@ const TAX_DEFAULT = [
 const RES_ICONS = [['flight', '✈️ 航班'], ['boat', '⛴️ 船'], ['taxi', '🚕 車'], ['train', '🚃 電車'], ['hotel', '🏨 住宿'], ['food', '🍴 餐廳'], ['cafe', '☕ 咖啡'], ['ticket', '🎟️ 票券'], ['place', '📍 地點']];
 const F = (k, label, type = 'text', req = false, opts = []) => ({ k, label, type, req, opts });
 const LIST_FIELDS = {
-  todo: [F('text', '待辦內容', 'textarea', true), F('due', '建議期限', 'date', true)],
+  todo: [F('text', '待辦事項', 'textarea', true), F('due', '期限', 'date', true)],
   rit: [F('label', '名稱（例：一蘭 12/24）', 'text', true), F('sub', '說明'), F('who', '誰的儀式', 'select', true, [['Aaron', 'Aaron 的拉麵'], ['Yvonne', 'Yvonne 的下午茶']]), F('icon', '圖示（一個 emoji，可空）')],
   usjHl: [F('name', '亮點名稱', 'text', true), F('desc', '說明', 'textarea')],
   res: [F('name', '名稱', 'text', true), F('when', '時間'), F('how', '怎麼訂（公開資訊）', 'textarea'), F('icon', '圖示', 'select', true, RES_ICONS), F('status', '預設狀態', 'select', true, RES_STATUSES.map(s => [s, s])), F('phone', '電話', 'tel'), F('url', '預約網址', 'url')],
@@ -1673,7 +1673,7 @@ const LIST_FIELDS = {
   phrase: [F('cat', '分類（選既有的或打新的）', 'cat', true), F('zh', '中文', 'textarea', true), F('ja', '日文（給對方看）', 'textarea', true)],
   light: [F('name', '名稱', 'text', true), F('place', '地點'), F('time', '時間'), F('status', '狀態／備註', 'textarea'), F('dates', '顯示在哪幾天的行程頁', 'days'), F('url', '來源網址', 'url')],
   transit: [F('k', '項目', 'text', true), F('v', '內容', 'textarea', true)],
-  pack: [F('text', '要帶的東西', 'text', true), F('sub', '補充（可空）'), F('grp', '分組（選既有的或打新的）', 'pcat', true), F('who', '誰要帶', 'select', true, PACK_WHO)],
+  pack: [F('text', '攜帶物品', 'text', true), F('sub', '備註'), F('grp', '類別', 'pcat', true), F('who', '需準備的對象', 'select', true, PACK_WHO)],
   souv: [F('text', '要買的東西', 'text', true), F('sub', '在哪買、幫誰買（可空）')],
   tax: [F('text', '內容', 'textarea', true)]
 };
@@ -1985,7 +1985,7 @@ function taxSec() {
   const steps = list.filter(t => !t.head).length;
   return `<div class="sec-title">退稅<small>TAX REFUND</small></div>
     ${foldHtml('tax', esc(headTxt), () => `${body}
-      <div class="small muted" style="margin-top:8px">2026-11-30 查日本觀光廳與大阪稅關；出發前再看一次官網。手續費依各業者。</div>
+      <div class="small muted" style="margin-top:8px">※ 2026-11-30：手續費依各業者訂定。</div>
       <div class="btn-row"><a class="btn btn-ghost" href="https://www.customs.go.jp/osaka/about/images/kix_tax%20refund_en.pdf" target="_blank" rel="noopener">關西機場官方指南</a><a class="btn btn-ghost" href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener">觀光廳說明</a></div>`,
       { extra: `<span class="small muted">${steps} 個步驟</span>`, tool: leToggle('tax') })}`;
 }
@@ -2405,7 +2405,7 @@ function openEventDetail(day, id) {
   const resLocal = e.res ? (store.get(K.res, {})[e.res] || {}) : {};
   const isFood = ['FOOD', 'CAFE', 'RAMEN'].includes(e.type);
   const hasMap = !!(e.map || e.addr);
-  const mapLow = hasMap && !!safeUrl(e.url) && !pf;   // 有官網才下移，和「官網／預約」同一列
+  const mapLow = hasMap && !!safeUrl(e.url) && !pf;   // 有官網才下移，和「官網 / 預約」同一列
   const mapBtn = hasMap ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : '';
   const rows = [
     e.phone && `<div><span class="k">${ic('phone')}</span><a href="${telHref(e.phone)}" style="font-weight:700;color:var(--blue)">${esc(e.phone)}</a></div>`,
@@ -2430,7 +2430,7 @@ function openEventDetail(day, id) {
     ${e.desc ? `<div class="det-desc det-ev">${esc(e.desc)}</div>` : ''}
     <div class="btn-row${mapLow && !e.link && !isFood ? ' pair' : ''}">
       ${safeUrl(e.link) ? `<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">☁️ 雲端 QR</a>` : ''}
-      ${mapLow ? mapBtn : ''}${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
+      ${mapLow ? mapBtn : ''}${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網 / 預約</a>` : ''}
       ${isFood ? `<button class="btn btn-red" data-act="redline">${ic('block')} 紅線卡</button><button class="btn" data-act="menu">${ic('food')} 菜單翻譯</button>` : ''}
     </div>
     <div class="btn-row"><button class="btn btn-ghost" data-act="edit">${ic('edit')} 編輯</button><button class="btn btn-danger" data-act="del">${ic('trash')} 刪除</button></div>`,
@@ -2477,22 +2477,22 @@ function openEventEditor(day, e) {
       <option value="B" ${v.branch === 'B' ? 'selected' : ''}>只在 B：${esc(day.branches.B)}</option></select></label>` : '';
   openSheet(isNew ? '新增行程' : '編輯行程', `<form id="evForm">
     <div class="row2"><label class="field"><span>開始</span><input type="time" name="time" value="${esc(v.time)}" required></label>
-      <label class="field"><span>結束（可空）</span><input type="time" name="end" value="${esc(v.end || '')}"></label></div>
+      <label class="field"><span>結束</span><input type="time" name="end" value="${esc(v.end || '')}"></label></div>
     <label class="field"><span>類型</span><select name="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${k === v.type ? 'selected' : ''}>${t.zh}（${t.en}）</option>`).join('')}</select></label>
     <label class="field"><span>標題</span><input name="title" value="${esc(v.title)}" required></label>
-    <label class="field"><span>注意事項（紅字）</span><input name="warn" value="${esc(v.warn || '')}"></label>
-    <label class="field"><span>說明（點一下用大視窗編輯）</span><textarea name="sub" rows="4" class="tap-edit">${esc(v.sub || '')}</textarea></label>
+    <label class="field"><span>注意事項 ( 紅字 )</span><input name="warn" value="${esc(v.warn || '')}"></label>
+    <label class="field"><span>說明</span><textarea name="sub" rows="4" class="tap-edit">${esc(v.sub || '')}</textarea></label>
     ${brOpts}
-    <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>時間是推算的（標「預估」）</label>
-    <label class="field"><span>時間顯示文字（可空，例如「自然醒」）</span><input name="label" value="${esc(v.label || '')}"></label>
+    <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>此為預估時間</label>
+    <label class="field"><span>時間的顯示文字</span><input name="label" value="${esc(v.label || '')}"></label>
     <div class="row2"><label class="field"><span>電話</span><input name="phone" inputmode="tel" value="${esc(v.phone || '')}"></label>
       <label class="field"><span>營業時間</span><input name="hours" value="${esc(v.hours || '')}"></label></div>
     <label class="field"><span>地址</span><input name="addr" value="${esc(v.addr || '')}"></label>
-    <label class="field"><span>Google Maps 搜尋字</span><input name="map" value="${esc(v.map || '')}"></label>
-    <label class="field"><span>官網／預約連結</span><input name="url" type="url" value="${esc(v.url || '')}"></label>
-    <div class="field"><span>QR／憑證圖片（圖片或 PDF；存在這支裝置，沒網路也能看${v.res ? '；和「預約」裡的憑證是同一批' : ''}）</span><div class="pf-thumbs" id="evProofs"></div></div>
-    <label class="field"><span>雲端連結（貼短網址，行程詳情會出現「☁️ 雲端 QR」按鈕）</span><input name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(v.link || '')}" placeholder="https://…"></label>
-    <label class="field"><span>備註（點一下用大視窗編輯）</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
+    <label class="field"><span>Google Maps</span><input name="map" value="${esc(v.map || '')}"></label>
+    <label class="field"><span>官網 / 預約</span><input name="url" type="url" value="${esc(v.url || '')}"></label>
+    <div class="field"><span>QR / 憑證${v.res ? '；和「預約」裡的憑證是同一批' : ''}）</span><div class="pf-thumbs" id="evProofs"></div></div>
+    <label class="field"><span>雲端連結</span><input name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(v.link || '')}" placeholder="https://…"></label>
+    <label class="field"><span>備註</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="cancel">取消</button><button class="btn btn-primary">儲存</button></div>
   </form>`, (body, entry) => {
     const f = $('#evForm', body);
@@ -2503,7 +2503,7 @@ function openEventEditor(day, e) {
     const box = $('#evProofs', body);
     const drawPics = () => {
       box.innerHTML = pics.map(p => `<button type="button" class="pf-th" data-pid="${esc(p.pid)}" aria-label="刪除這張"><img src="${imgSrc(p.dataUrl)}" alt="憑證"></button>`).join('') +
-        '<button type="button" class="pf-th add" data-a="addpic">＋<small>加圖片</small></button>';
+        '<button type="button" class="pf-th add" data-a="addpic">＋<small></small></button>';
     };
     const loaded = getProofs(pfKey).then(a => { pics = a; drawPics(); });
     box.onclick = async ev => {
@@ -2552,20 +2552,20 @@ function openDayEditor(day) {
   openSheet(isNew ? '新增一天' : '編輯這天', `<form id="dayForm">
     <label class="field"><span>日期</span><input type="date" name="date" value="${esc(v.date)}" required></label>
     <label class="field"><span>標題</span><input name="title" value="${esc(v.title)}" required></label>
-    <label class="field"><span>城市／區域</span><input name="city" value="${esc(v.city)}"></label>
+    <label class="field"><span>城市 / 區域</span><input name="city" value="${esc(v.city)}"></label>
     <div class="row2">
       <label class="field"><span>天氣地點</span><select name="loc">${Object.entries(LOCS).map(([k, l]) => `<option value="${k}" ${k === v.loc ? 'selected' : ''}>${l.name}</option>`).join('')}</select></label>
       <label class="field"><span>主卡插畫</span><select name="theme">${[['night', '夜航・抵達'], ['usj', 'USJ 聖誕'], ['kobe', '神戶港黃昏'], ['motomachi', '元町洋館']].map(([k, l]) => `<option value="${k}" ${k === v.theme ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     </div>
-    <label class="field"><span>主圖網址（可空，填了會蓋過插畫）</span><input name="bg" type="url" value="${esc(v.bg && !v.bg.startsWith('idb:') ? v.bg : '')}" placeholder="https://…"></label>
-    <div class="btn-row" style="margin-top:-4px;margin-bottom:12px"><button type="button" class="btn btn-sm" data-act="photo">📷 從相簿選主圖</button>
+    <label class="field"><span>主圖網址</span><input name="bg" type="url" value="${esc(v.bg && !v.bg.startsWith('idb:') ? v.bg : '')}" placeholder="https://…"></label>
+    <div class="btn-row" style="margin-top:-4px;margin-bottom:12px"><button type="button" class="btn btn-sm" data-act="photo">📷 從相簿選擇</button>
       ${v.bg ? '<button type="button" class="btn btn-sm btn-ghost" data-act="nophoto">改回插畫</button>' : ''}</div>
-    <label class="check-line"><input type="checkbox" name="hasBranch" ${v.branches ? 'checked' : ''}>這天有 A／B 兩個方案</label>
-    <div class="row2"><label class="field"><span>A 案名稱</span><input name="brA" value="${esc(v.branches?.A || 'A 案')}"></label>
-      <label class="field"><span>B 案名稱</span><input name="brB" value="${esc(v.branches?.B || 'B 案')}"></label></div>
-    <label class="field"><span>備註（點一下用大視窗編輯）</span><textarea name="note" class="tap-edit">${esc(v.note || '')}</textarea></label>
-    <label class="field"><span>今日地圖（可空：填地點名稱，或貼 Google 地圖的嵌入網址）</span><input name="mapEmbed" value="${esc(v.mapEmbed || '')}" placeholder="例：メリケンパーク"></label>
-    <label class="field"><span>地圖連結（可空：Google Maps 清單或導航網址）</span><input name="mapLink" type="url" value="${esc(v.mapLink || '')}" placeholder="https://maps.app.goo.gl/…"></label>
+    <label class="check-line"><input type="checkbox" name="hasBranch" ${v.branches ? 'checked' : ''}>這天有 A / B 兩個方案</label>
+    <div class="row2"><label class="field"><span>A 方案</span><input name="brA" value="${esc(v.branches?.A || 'A 案')}"></label>
+      <label class="field"><span>B 方案</span><input name="brB" value="${esc(v.branches?.B || 'B 案')}"></label></div>
+    <label class="field"><span>備註</span><textarea name="note" class="tap-edit">${esc(v.note || '')}</textarea></label>
+    <label class="field"><span>地圖名稱</span><input name="mapEmbed" value="${esc(v.mapEmbed || '')}" placeholder="例：メリケンパーク"></label>
+    <label class="field"><span>地圖連結</span><input name="mapLink" type="url" value="${esc(v.mapLink || '')}" placeholder="https://maps.app.goo.gl/…"></label>
     <div class="btn-row">${isNew ? '' : '<button type="button" class="btn btn-danger" data-act="del">刪除這天</button>'}<button class="btn btn-primary">儲存</button></div>
   </form>`, (body, entry) => {
     const f = $('#dayForm', body);
@@ -2666,7 +2666,7 @@ const setExpPref = patch => { ui.exp = Object.assign(expPref(), patch); saveUi()
 const expCat = e => EXP_CATS.includes(e.cat) ? e.cat : '其他';
 const dateLabel = d => `${md(d)} ( ${wd(d)} )`;
 /* 2026-12-11：使用者打的日期「12/24（四）」顯示時一律換成半形「12/24 ( 四 )」，存的資料不動 */
-const wdFix = s => String(s || '').replace(/(\d{1,2}\/\d{1,2})\s*[（(]\s*([一二三四五六日])\s*[）)]\s*/g, (_, a, w) => `${a} ( ${w} ) `).trim();
+const wdFix = s => String(s || '').replace(/(\d{1,2}\/\d{1,2})\s*[（(]\s*([一二三四五六日])\s*[）)]\s*/g, (_, a, w) => `${a} (${w}) `).trim();
 const expDates = (...extra) => [...new Set([...sortedDays().map(d => d.date), nowAt(9).date, ...extra.filter(Boolean)])].sort();
 
 /* 待退稅（3B）：每筆可勾，回程照人列出清單對收據；欄位 refund */
@@ -2739,7 +2739,6 @@ function renderWalletBase() {
           <label class="sel-chip">📅<select id="expDateSel" aria-label="日期">${dates.map(d => `<option value="${esc(d)}" ${d === expDate ? 'selected' : ''}>${dateLabel(d)}</option>`).join('')}</select></label>
           <label class="sel-chip"><select id="expCatSel" aria-label="分類">${EXP_CATS.map(c => `<option ${c === pf.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
         </div>
-        <div class="chip-lbl">這筆是誰的（誰負責買）</div>
         <div class="chip-row">
           ${PAYERS.map(p => `<button type="button" class="chip ${p === pf.payer ? 'on' : ''}" data-payer="${p}">${p}</button>`).join('')}
           <span class="gap"></span>
@@ -2786,7 +2785,7 @@ function renderWalletBase() {
     </div>
 
     <details class="card ai-card">
-      <summary>🧾 收據 AI 整理匯入<span class="chev">›</span></summary>
+      <summary>🧾 匯入收據<span class="chev">›</span></summary>
       <div class="ai-warn">拍照前先遮住卡號、會員編號、QR Code。AI 可能看錯小字，入帳前請對照原收據。</div>
       <ol class="small" style="margin:10px 0 0 18px;color:var(--ink-2)"><li>按「複製提示詞」，連同收據照片傳給 Claude 或 ChatGPT（可以一次好幾張）。</li><li>把 AI 回覆的表格整段貼到下面，按「匯入」。</li><li>同一張收據、同一分類會合併成一筆；「誰的」用上面選的。</li></ol>
       <button class="btn btn-block" data-w="prompt" style="margin-top:10px">📋 複製收據整理提示詞</button>
@@ -3228,7 +3227,7 @@ function openMedical() {
       </dl>
       <div class="med-tel"><a href="tel:119">🚑 119 救急・消防</a><a href="tel:110">🚓 110 警察</a></div>
       <button class="btn btn-ghost btn-block" data-med-edit="${k}" style="margin-top:14px">${ic('edit')} 編輯 ${esc(p.name)} 的資料</button>
-      <p class="fc-zh">🔒 只存在這支手機。給醫護人員看時，點上面的名字切換兩人。</p>`;
+      ;
   }, [['A', 'Aaron'], ['Y', 'Yvonne']]);
   card.el.addEventListener('click', e => {
     const b = e.target.closest('[data-med-edit]');
@@ -3639,32 +3638,32 @@ function renderInfo() {
         : `<a class="tel" href="${telHref(c.num)}"><span class="ico">${esc(c.icon || '☎️')}</span><span class="grow"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.sub || '')}</div></span><span class="num">${esc(c.num)}</span></a>`).join('')}
       ${edEmg ? leAdd('emg') : ''}
       ${contacts.map(c => `<div class="tel"><span class="ico">👤</span><a class="grow" href="${telHref(c.num)}" style="text-decoration:none"><div style="font-weight:700">${esc(c.name)}</div><div class="small muted">${esc(c.num)}</div></a><button class="x-btn" data-delcontact="${esc(c.id)}" aria-label="刪除">✕</button></div>`).join('')}
-      <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="add-contact">＋新增資訊卡</button>
-        <button class="btn btn-red btn-sm" data-act="help-card">🆘 求救日語卡</button></div>`;
+      <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="add-contact">＋</button>
+        <button class="btn btn-red btn-sm" data-act="help-card">🆘</button></div>`;
   /* 2026-12-08：緊急聯絡移到最上面且預設展開；資料・離線與重置收起來，避免誤按 */
   const settings = () => `
     <div class="emg-wrap" style="margin-top:14px">${foldHtml('emg', '🚨 緊急聯絡', emgBody, { tool: leToggle('emg') })}</div>
 
     <div class="sec-title">顯示設定</div>
-    ${foldHtml('disp', '字體大小・深淺色', () => `<div class="btn-row" style="margin-top:0">
-        <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 改回淺色' : '🌙 深色模式'}</button>
-        <button class="btn" data-act="disp-font">🔠 字級：${FONT_LABELS[disp.fs] || FONT_LABELS[0]}</button>
+    ${foldHtml('disp', '日間 / 夜覽', () => `<div class="btn-row" style="margin-top:0">
+        <button class="btn" data-act="disp-dark">${disp.dark ? '☀️ 日間模式' : '🌙 夜覽模式'}</button>
+        <button class="btn" data-act="disp-font">🔠 字體大小：${FONT_LABELS[disp.fs] || FONT_LABELS[0]}</button>
       </div>`)}
 
-    <div class="sec-title">雲端同步</div>
+    <div class="sec-title">同步</div>
     <div class="card">
       <div class="btn-row" style="margin-top:0">
-        <button class="btn btn-primary" data-act="cloud-up">☁️ 上傳到雲端</button>
-        <button class="btn btn-ghost" data-act="cloud-apply">⬇️ 下載雲端版本</button>
-        <button class="btn btn-ghost" data-act="cloud-cfg">⚙️ 雲端設定</button>
+        <button class="btn btn-primary" data-act="cloud-up">☁️ 上傳雲端</button>
+        <button class="btn btn-ghost" data-act="cloud-apply">⬇️ 下載最新版</button>
+        <button class="btn btn-ghost" data-act="cloud-cfg">⚙️ 設定</button>
       </div>
       <div class="small muted" style="margin-top:8px">${esc(cloudStatus())}</div>
     </div>
 
-    <div class="sec-title">資料與備份<small>DATA &amp; OFFLINE</small></div>
-    ${foldHtml('data', '💾 資料與備份・離線', () => `
+    <div class="sec-title">備份<small>DATA &amp; OFFLINE</small></div>
+    ${foldHtml('data', '💾 離線・備份', () => `
       <div class="status-list" id="offStatus"><div><span>App 離線快取</span><span>檢查中…</span></div></div>
-      <button class="btn btn-primary btn-block" data-act="offline-prep" style="margin-top:12px">📶 離線準備（天氣＋匯率＋圖片）</button>
+      <button class="btn btn-primary btn-block" data-act="offline-prep" style="margin-top:12px">📶 離線</button>
       <div class="btn-row">
         <button class="btn" data-act="export">⬇︎ 匯出備份</button>
         <button class="btn" data-act="import">⬆︎ 匯入備份</button>
@@ -3672,7 +3671,7 @@ function renderInfo() {
         <button class="btn" data-act="offline-img">🖼️ 離線化主圖</button>
       </div>`)}
     <div style="margin-top:14px">${foldHtml('adv', '⚙️ 進階', () => `
-      <div class="small muted" style="margin-bottom:8px">重置會清掉這台手機上所有改過的資料，建議先「匯出備份」。</div>
+      <div class="small muted" style="margin-bottom:8px">重置會清掉這台手機上所有改過的資料，建議先「 匯出備份 」。</div>
       <button class="btn btn-danger btn-block" data-act="reset">重置 APP</button>`)}</div>`;
   v.innerHTML = banner + (tab === 'set' ? settings() : book());
   renderQr();
@@ -3730,17 +3729,17 @@ function renderInfo() {
 
 /* 住宿資料只有一份：預設值寫在程式，改過的存 ox26.hotel */
 /* 入住、退房時間只在 Check-In／Check-Out 那兩欄，不另列，避免同一件事要改兩次 */
-const HOTEL_ROWS = ['訂房平台', '交通', '房型', '櫃台受理', '早餐', '付款', '寄放行李'];
+const HOTEL_ROWS = ['訂房平台', '交通', '房型', '櫃台', '早餐', '付款', '寄放行李'];
 function hotelInfo() {
   const item = getList('res').find(r => r.id === 'hotel') || {};
   const rows = Object.fromEntries(HOTEL.rows);
   const base = { name: item.name || HOTEL.name, addr: HOTEL.addr, phone: HOTEL.phone, checkIn: HOTEL.checkIn, checkOut: HOTEL.checkOut, tip: HOTEL.tip };
   HOTEL_ROWS.forEach(k => { base[k] = rows[k] || ''; });
   base['訂房平台'] = (item.how || '').split('｜')[0];
-  base['櫃台受理'] = '到 23:00';
+  base['櫃台'] = '到 23:00';
   return Object.assign(base, store.get(K.hotel, {}));
 }
-const HOTEL_FIELDS = [['name', '飯店名稱（日文）'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'CHECK-IN'], ['checkOut', 'CHECK-OUT'],
+const HOTEL_FIELDS = [['name', '飯店名稱'], ['addr', '地址'], ['phone', '電話'], ['checkIn', 'CHECK-IN'], ['checkOut', 'CHECK-OUT'],
   ...HOTEL_ROWS.map(k => [k, k]), ['tip', '提醒']];
 const hotelFormHtml = h => `<form id="htForm">${HOTEL_FIELDS.map(([k, l]) => `<label class="field"><span>${l}</span>${k === 'tip' || k === '交通' ? `<textarea name="${k}" class="tap-edit" readonly placeholder="點一下輸入">${esc(h[k])}</textarea>` : `<input name="${k}" value="${esc(h[k])}">`}</label>`).join('')}
   <button class="btn btn-primary btn-block">儲存</button></form>`;
@@ -3827,7 +3826,7 @@ async function showProofs(ids, startId, startPid, onChange) {
   const card = openFullCard(() => {
     const it = items[cur];
     const r = resList.find(x => x.id === it.id) || { name: '預約' };
-    return `<span class="fc-badge blue">🎫 預約憑證</span>
+    return `<span class="fc-badge blue">🎫 憑證</span>
       <div class="pf-name">${esc(r.name)}</div>${r.when ? `<div class="pf-when">${esc(wdFix(r.when))}</div>` : ''}
       <img class="fc-img pf-img" src="${imgSrc(it.p.dataUrl)}" alt="">
       ${items.length > 1 ? `<div class="pf-nav"><button data-pf="prev" ${cur ? '' : 'disabled'} aria-label="上一張">‹</button><span>${cur + 1} / ${items.length}</span><button data-pf="next" ${cur < items.length - 1 ? '' : 'disabled'} aria-label="下一張">›</button></div>` : ''}
@@ -3924,9 +3923,9 @@ function flightFormHtml(r) {
     ${inp('flt', '航班', 'AirAsia AK 176')}
     <div class="row2">${inp('from', '起飛地點', 'TPE T1')}${inp('dep', '起飛時間', '15:40')}</div>
     <div class="row2">${inp('to', '抵達地點', 'KIX T1')}${inp('arr', '抵達時間', '19:30')}</div>
-    ${fltEvents(r.id).map(({ d, e }) => `<label class="field"><span>行程卡注意事項紅字（${esc(d.date.slice(5).replace('-', '/'))} ${esc(e.time)} ${esc(e.title)}）</span><input name="warn:${esc(d.id)}:${esc(e.id)}" value="${esc(e.warn || '')}"></label>
-      <label class="field"><span>行程卡說明</span><textarea name="ev:${esc(d.id)}:${esc(e.id)}" rows="3">${esc(e.sub || '')}</textarea></label>
-      <button type="button" class="btn btn-ghost btn-block" data-a="evedit" data-d="${esc(d.id)}" data-e="${esc(e.id)}" style="margin-bottom:12px">${ic('edit')} 編輯整張行程卡（時間、標題…）</button>`).join('')}
+    ${fltEvents(r.id).map(({ d, e }) => `<label class="field"><span>注意事項 ( 紅字 )</span><input name="warn:${esc(d.id)}:${esc(e.id)}" value="${esc(e.warn || '')}"></label>
+      <label class="field"><span>說明</span><textarea name="ev:${esc(d.id)}:${esc(e.id)}" rows="3">${esc(e.sub || '')}</textarea></label>
+      <button type="button" class="btn btn-ghost btn-block" data-a="evedit" data-d="${esc(d.id)}" data-e="${esc(e.id)}" style="margin-bottom:12px">${ic('edit')} 編輯</button>`).join('')}
     <button class="btn btn-primary btn-block">儲存</button></form>`;
 }
 function saveFlightForm(form, id) {
@@ -3959,7 +3958,7 @@ function resHeroHtml(r, h, loc) {
   const bag = typeof loc.card === 'string' && loc.card.trim() ? loc.card.trim() : (r.how || '');
   const dt = t ? t[1].replace(/\s*[（(]\s*([^）)]+?)\s*[）)]/, ' ( $1 )') : '';
   if (t) return `<div class="rd-hero"><div class="rd-kicker">✈️ ${m ? m[1] : '航班'}<span class="rd-date">📅 ${esc(dt)}</span></div><div class="rd-nmrow fl"><div class="rd-nm big">${esc(m ? m[2] : r.name)}</div>${code}</div>
-    <div class="rd-tiles"><div class="rd-tile"><small>起飛　${esc(t[2])}</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>抵達　${esc(t[4])}</small><b>${esc(hm(t[5]))}</b></div></div>
+    <div class="rd-tiles"><div class="rd-tile"><small>起飛 ${esc(t[2])}</small><b>${esc(hm(t[3]))}</b></div><div class="rd-tile"><small>抵達 ${esc(t[4])}</small><b>${esc(hm(t[5]))}</b></div></div>
     ${bag ? `<div class="rd-addr"><span>🧳</span><span style="white-space:pre-wrap">${esc(bag)}</span></div>` : ''}</div>`;
   return `<div class="rd-hero"><div class="rd-nm">${esc(r.name)}</div>${r.when ? `<div class="rd-zh">${esc(wdFix(r.when))}</div>` : ''}${r.how ? `<div class="rd-addr"><span>ℹ️</span><span>${esc(r.how)}</span></div>` : ''}${code}</div>`;
 }
@@ -3994,13 +3993,13 @@ function openResDetail(id, hotelActions = true, editing = false) {
         const rows = HOTEL_ROWS.filter(k => h[k]).map(k => `<div class="rd-r"><i>${k}</i><div class="${k === '交通' ? 'ja' : ''}">${String(h[k]).split(k === '交通' ? /\n|｜/ : /\n/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join('')}</div></div>`).join('');
         info = `${rows ? `<div class="rd-info">${rows}</div>` : ''}${h.tip ? `<div class="note" style="margin-top:12px">${esc(h.tip)}</div>` : ''}`;
         acts = `<a class="rd-b p" href="${mapUrl(HOTEL.map || h.name)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>
-          ${HOTEL.url ? `<a class="rd-b" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網／預約</a>` : ''}
+          ${HOTEL.url ? `<a class="rd-b" href="${esc(HOTEL.url)}" target="_blank" rel="noopener">${ic('link')} 官網  / 預約</a>` : ''}
           <button type="button" class="rd-b" data-a="taxi">${ic('taxi')} 給司機看</button><a class="rd-b" href="${telHref(h.phone)}">${ic('phone')} 撥打</a>`;
       } else {
-        acts = `${r.url ? `<a class="rd-b p" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} ${r.icon === 'flight' ? '預約／官網' : '預約頁'}</a>` : ''}
+        acts = `${r.url ? `<a class="rd-b p" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('link')} ${r.icon === 'flight' ? '官網 / 預約' : '預約頁'}</a>` : ''}
           ${r.phone ? `<a class="rd-b" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}`;
       }
-      if (hasProof) acts += `<button type="button" class="rd-b" data-a="showproof">🎫 出示憑證</button>`;
+      if (hasProof) acts += `<button type="button" class="rd-b" data-a="showproof">🎫 憑證</button>`;
       body.innerHTML = `${resHeroHtml(r, h, loc)}${info}${note ? `<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(note)}</div>` : ''}<div class="rd-acts">${acts}</div>`;
     }
 
@@ -4008,10 +4007,10 @@ function openResDetail(id, hotelActions = true, editing = false) {
       body.innerHTML = `${isHotel ? '' : `<div class="det-sub" style="margin:0 0 4px;font-weight:700">${esc(r.name)}</div>`}
         <div class="rd-grp">預約狀態</div>
         <div class="field"><span>狀態</span><div class="rd-chips" id="rdStatus">${RES_STATUSES.map(x => `<button type="button" data-st="${x}" class="${x === status ? 'on' : ''}">${x}</button>`).join('')}</div></div>
-        <div class="field"><span>確認號／訂位代號</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
-        <div class="field"><span>🎫 憑證（訂位確認、電子票截圖或 PDF）</span><div class="pf-thumbs" id="rdProofs"></div></div>
-        <label class="field"><span>行程卡上直接顯示（票號、PIN、座位…${r.icon === 'flight' ? '；航班視窗的行李列也用這欄' : ''}）</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
-        <label class="field"><span>私人備註（點一下用大視窗編輯）</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}${fltEvents('hotel').length ? `<div class="rd-grp">連到住宿的行程卡</div>` + fltEvents('hotel').map(({ d, e }) => `<button type="button" class="btn btn-ghost btn-block" data-a="evedit" data-d="${esc(d.id)}" data-e="${esc(e.id)}" style="margin-bottom:8px">${ic('edit')} ${esc(d.date.slice(5).replace('-', '/'))} ${esc(e.time)} ${esc(e.title)}</button>`).join('') : ''}` : r.icon === 'flight' ? `<div class="rd-grp">航班資料</div>${flightFormHtml(r)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
+        <div class="field"><span>訂位代碼</span><div class="conf-row" style="margin:0"><input id="rdConf" value="${esc(typeof loc.conf === 'string' ? loc.conf : '')}" placeholder="還沒有填" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-sm" data-a="copy">複製</button></div></div>
+        <div class="field"><span>🎫 電子憑證</span><div class="pf-thumbs" id="rdProofs"></div></div>
+        <label class="field"><span>行程卡</span><textarea id="rdCard" rows="2" placeholder="不會放上公開網站">${esc(typeof loc.card === 'string' ? loc.card : '')}</textarea></label>
+        <label class="field"><span>備註</span><textarea id="rdNote" class="tap-edit" readonly placeholder="點一下輸入">${esc(typeof loc.note === 'string' ? loc.note : '')}</textarea></label>        ${isHotel ? `<div class="rd-grp">住宿資料</div>${hotelFormHtml(h)}${fltEvents('hotel').length ? `<div class="rd-grp">連到住宿的行程卡</div>` + fltEvents('hotel').map(({ d, e }) => `<button type="button" class="btn btn-ghost btn-block" data-a="evedit" data-d="${esc(d.id)}" data-e="${esc(e.id)}" style="margin-bottom:8px">${ic('edit')} ${esc(d.date.slice(5).replace('-', '/'))} ${esc(e.time)} ${esc(e.title)}</button>`).join('') : ''}` : r.icon === 'flight' ? `<div class="rd-grp">航班資料</div>${flightFormHtml(r)}` : '<button type="button" class="btn btn-primary btn-block" data-a="done" style="margin-top:14px">完成</button>'}`;
       $('#rdConf', body).oninput = e => save({ conf: e.target.value.trim() });
       $('#rdNote', body).onclick = e => openNoteEditor(e.target.value, v => { e.target.value = v; save({ note: v }); refreshBehind(); });
       $('#rdCard', body).oninput = e => { save({ card: e.target.value.trim() }); refreshBehind(); };
@@ -4151,7 +4150,7 @@ async function renderOfflineStatus() {
     <div><span>App 離線快取</span><span>${sw ? '✅ 已啟用' : '⏳ 重新開一次 APP 後生效'}</span></div>
     <div><span>天氣快取</span><span>${wxTs ? fmtTs(wxTs) + '（' + Object.keys(wx).length + ' 筆）' : '—'}</span></div>
     <div><span>匯率</span><span>${esc(r.rate)}${r.locked ? ' 🔒' : ''}${r.ts ? '・' + fmtTs(r.ts) : '（預設值）'}</span></div>
-    <div><span>VJW QR／地圖截圖／主圖</span><span>${count('vjw:')}／${count('map:')}／${count('hero:')}</span></div>`;
+    <div><span>VJW QR / 地圖 / 主圖</span><span>${count('vjw:')} / ${count('map:')} / ${count('hero:')}</span></div>`;
 }
 
 async function offlinePrep() {
@@ -4361,7 +4360,7 @@ function cloudCount(resJson, files) {
   const codes = Object.values(res).filter(r => r && (r.conf || r.card)).length;
   const pics = files.reduce((n, [k, v]) => n + (k.startsWith('proof:') && Array.isArray(v) ? v.length : 0), 0);
   const others = files.filter(([k]) => /^(vjw|map):/.test(k)).length;
-  return { codes, pics, text: `預約代號 ${codes} 筆、憑證圖 ${pics} 張、入境 QR／地圖截圖 ${others} 張` };
+  return { codes, pics, text: `預約 ${codes} 筆、憑證 ${pics} 張、入境 QR / 地圖截圖 ${others} 張` };
 }
 
 async function cloudUpload() {
@@ -4422,10 +4421,9 @@ async function cloudApply(auto) {
 
 function openCloudCfg() {
   const cfg = store.get(K.cloud, {});
-  openSheet('雲端設定', `<form id="cloudForm">
-    <label class="field"><span>雲端程式網址（結尾是 /exec）</span><input name="url" type="url" value="${esc(cfg.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
-    <label class="field"><span>密語（和雲端程式裡的一樣）</span><input name="key" type="password" value="${esc(cfg.key || '')}" autocomplete="off"></label>
-    <div class="small muted" style="margin-bottom:10px">🔒 只存在這台裝置，不會寫進網頁。</div>
+  openSheet('設定', `<form id="cloudForm">
+    <label class="field"><span>雲端網址</span><input name="url" type="url" value="${esc(cfg.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label class="field"><span>密碼</span><input name="key" type="password" value="${esc(cfg.key || '')}" autocomplete="off"></label>
     <button class="btn btn-primary btn-block">儲存</button></form>`, (body, entry) => {
     $('#cloudForm', body).onsubmit = e => {
       e.preventDefault();
