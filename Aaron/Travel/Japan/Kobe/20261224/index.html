@@ -2442,7 +2442,6 @@ function openEventDetail(day, id) {
   const pf = proofCount(pid);
   const t = TYPES[e.type] || TYPES.SIGHT;
   const resLocal = e.res ? (store.get(K.res, {})[e.res] || {}) : {};
-  const resText = e.res ? resDesc(getList('res').find(r => r.id === e.res), resLocal) : '';
   const isFood = ['FOOD', 'CAFE', 'RAMEN'].includes(e.type);
   const hasMap = !!(e.map || e.addr);
   const mapLow = hasMap && !!safeUrl(e.url) && !pf;   // 有官網才下移，和「官網 / 預約」同一列
@@ -2451,8 +2450,7 @@ function openEventDetail(day, id) {
     e.phone && `<div><span class="k">${ic('phone')}</span><a href="${telHref(e.phone)}" style="font-weight:700;color:var(--blue)">${esc(e.phone)}</a></div>`,
     e.hours && `<div><span class="k">${ic('clock')}</span><span>${esc(e.hours)}</span></div>`,
     e.addr && `<div><span class="k">${ic('place')}</span><span class="ja">${esc(e.addr)}</span></div>`,
-    resLocal.conf && `<div><span class="k">${ic('ticket')}</span><span style="flex:1">預約號 <b>${esc(resLocal.conf)}</b></span><button class="btn btn-sm" data-copy="${esc(resLocal.conf)}">複製</button></div>`,
-    resText && `<div><span class="k">🔒</span><span style="white-space:pre-wrap;font-size:13.5px">${esc(resText)}</span></div>`
+    resLocal.conf && `<div><span class="k">${ic('ticket')}</span><span style="flex:1">預約號 <b>${esc(resLocal.conf)}</b></span><button class="btn btn-sm" data-copy="${esc(resLocal.conf)}">複製</button></div>`
   ].filter(Boolean);
   openSheet(t.zh, `
     <div class="det-head type-${esc(e.type)}"><span class="tm">${esc(e.label || e.time)}${e.end ? '–' + esc(e.end) : ''}</span>
