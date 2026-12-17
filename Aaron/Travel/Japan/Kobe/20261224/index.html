@@ -2442,12 +2442,15 @@ function openEventDetail(day, id) {
   const pf = proofCount(pid);
   const t = TYPES[e.type] || TYPES.SIGHT;
   const resLocal = e.res ? (store.get(K.res, {})[e.res] || {}) : {};
+  const resItem = e.res ? getList('res').find(r => r.id === e.res) : null;
+  const evPhone = e.phone || (resItem && resItem.phone) || '';
+  const evUrl = e.url || (resItem && resItem.url) || '';
   const isFood = ['FOOD', 'CAFE', 'RAMEN'].includes(e.type);
   const hasMap = !!(e.map || e.addr);
-  const mapLow = hasMap && !!safeUrl(e.url) && !pf;   // 有官網才下移，和「官網 / 預約」同一列
+  const mapLow = hasMap && !!safeUrl(evUrl) && !pf;   // 有官網才下移，和「官網 / 預約」同一列
   const mapBtn = hasMap ? `<a class="btn btn-primary" href="${mapUrl(e.map || e.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : '';
   const rows = [
-    e.phone && `<div><span class="k">${ic('phone')}</span><a href="${telHref(e.phone)}" style="font-weight:700;color:var(--blue)">${esc(e.phone)}</a></div>`,
+    evPhone && `<div><span class="k">${ic('phone')}</span><a href="${telHref(evPhone)}" style="font-weight:700;color:var(--blue)">${esc(evPhone)}</a></div>`,
     e.hours && `<div><span class="k">${ic('clock')}</span><span>${esc(e.hours)}</span></div>`,
     e.addr && `<div><span class="k">${ic('place')}</span><span class="ja">${esc(e.addr)}</span></div>`,
     resLocal.conf && `<div><span class="k">${ic('ticket')}</span><span style="flex:1">預約號 <b>${esc(resLocal.conf)}</b></span><button class="btn btn-sm" data-copy="${esc(resLocal.conf)}">複製</button></div>`
@@ -2466,9 +2469,10 @@ function openEventDetail(day, id) {
     ${e.res === 'ishidaya' ? '<button class="btn btn-primary btn-block" data-act="shopmenu" style="margin-top:10px">📖 看菜單（附照片）</button>' : ''}
     ${rows.length ? `<div class="det-rows">${rows.join('')}</div>` : ''}
     ${e.desc ? `<div class="det-desc det-ev">${esc(e.desc)}</div>` : ''}
-    <div class="btn-row${mapLow && !e.link && !isFood ? ' pair' : ''}">
+    <div class="btn-row${mapLow && !e.link && !isFood && !resItem ? ' pair' : ''}">
       ${safeUrl(e.link) ? `<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">☁️ 雲端 QR</a>` : ''}
-      ${mapLow ? mapBtn : ''}${safeUrl(e.url) ? `<a class="btn" href="${esc(e.url)}" target="_blank" rel="noopener">${ic('link')} 官網 / 預約</a>` : ''}
+      ${mapLow ? mapBtn : ''}${safeUrl(evUrl) ? `<a class="btn" href="${esc(evUrl)}" target="_blank" rel="noopener">${ic('link')} 官網 / 預約</a>` : ''}
+      ${resItem ? '<button class="btn" data-act="res">🎫 預約・憑證</button>' : ''}
       ${isFood ? `<button class="btn btn-red" data-act="redline">${ic('block')} 紅線卡</button><button class="btn" data-act="menu">${ic('food')} 菜單翻譯</button>` : ''}
     </div>
     <div class="btn-row"><button class="btn btn-ghost" data-act="edit">${ic('edit')} 編輯</button><button class="btn btn-danger" data-act="del">${ic('trash')} 刪除</button></div>`,
@@ -2481,6 +2485,7 @@ function openEventDetail(day, id) {
       if (a.dataset.act === 'redline') openRedLine();
       else if (a.dataset.act === 'menu') openMenuHelper();
       else if (a.dataset.act === 'proof') showProofs([pid], pid);
+      else if (a.dataset.act === 'res') openResDetail(e.res);
       else if (a.dataset.act === 'shopmenu') openShopMenu();
       else if (a.dataset.act === 'edit') { closeSheet(entry); openEventEditor(day, raw); }
       else if (a.dataset.act === 'del') { if (await deleteEvent(day, e.id)) closeSheet(entry); }
@@ -2505,11 +2510,14 @@ function openShopMenu() {
 // 開 APP 時先抓一次菜單，讓離線快取裡有它
 if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => fetch('menu.html')).catch(() => {});
 
-function openEventEditor(day, e) {
+function openEventEditor(day, e, preset) {
   const isNew = !e;
-  const v = e || { time: '12:00', type: 'SIGHT', title: '' };
+  const v = e || Object.assign({ time: '12:00', type: 'SIGHT', title: '' }, preset || {});
   const newId = isNew ? uid('e') : e.id;
   const pfKey = v.res || 'ev:' + newId;
+  /* 連到預約：行程卡的代號、行程卡顯示、憑證都讀預約那一份，只設定一次。可連的預約＝預約清單（住宿、航班有自己的視窗，不列） */
+  const resPick = getList('res').filter(r => r.id !== 'hotel');
+  if (v.res && !resPick.some(r => r.id === v.res)) { const cur = getList('res').find(r => r.id === v.res); if (cur) resPick.push(cur); }
   const brOpts = day.branches ? `<label class="field"><span>方案</span><select name="branch">
       <option value="">兩案都有</option><option value="A" ${v.branch === 'A' ? 'selected' : ''}>只在 ${esc(planName('A', day.branches.A))}</option>
       <option value="B" ${v.branch === 'B' ? 'selected' : ''}>只在 ${esc(planName('B', day.branches.B))}</option></select></label>` : '';
@@ -2528,7 +2536,9 @@ function openEventEditor(day, e) {
     <label class="field"><span>地址</span><input name="addr" value="${esc(v.addr || '')}"></label>
     <label class="field"><span>Google Maps</span><input name="map" value="${esc(v.map || '')}"></label>
     <label class="field"><span>官網 / 預約</span><input name="url" type="url" value="${esc(v.url || '')}"></label>
-    <div class="field"><span>QR / 憑證${v.res ? ' ( 和「預約」裡的憑證是同一批 )' : ''}</span><div class="pf-thumbs" id="evProofs"></div></div>
+    <label class="field"><span>連到預約 ( 代號、憑證、行程卡顯示只設定一次 )</span><select name="res"><option value="">不連到預約</option>${resPick.map(r => `<option value="${esc(r.id)}" ${r.id === v.res ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
+    <div class="field"><span>QR / 憑證${v.res ? ' ( 和「預約」裡的憑證是同一批 )' : ''}</span><div class="pf-thumbs" id="evProofs"></div>
+      <div class="muted small" id="evResHint" style="margin-top:6px"></div></div>
     <label class="field"><span>雲端連結</span><input name="link" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(v.link || '')}" placeholder="https://…"></label>
     <label class="field"><span>備註</span><textarea name="desc" class="tap-edit">${esc(v.desc || '')}</textarea></label>
     <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="cancel">取消</button><button class="btn btn-primary">儲存</button></div>
@@ -2560,6 +2570,12 @@ function openEventEditor(day, e) {
       }
     };
     $('[data-act=cancel]', body).onclick = () => closeSheet(entry);
+    f.res.onchange = () => {
+      const nv = f.res.value;
+      $('#evResHint', body).textContent = nv === (v.res || '') ? '' : nv
+        ? (v.res ? '按儲存後改連到這筆預約；原本那筆預約裡的憑證不動。' : '按儲存後，上面這些憑證會併進所選的預約，之後只在預約裡改。')
+        : '按儲存後不再連到預約；憑證仍留在預約裡。';
+    };
     f.onsubmit = async ev => {
       ev.preventDefault();
       const fd = new FormData(f);
@@ -2573,6 +2589,13 @@ function openEventEditor(day, e) {
       });
       if (link) out.link = link; else delete out.link;
       if (picsDirty) await setProofs(pfKey, pics);
+      /* 原本沒連預約、這次選了預約：這張卡自己的憑證併進預約，避免兩邊各一份 */
+      const newRes = (fd.get('res') || '').toString();
+      if (newRes && !v.res) {
+        const mine = await getProofs(pfKey);
+        if (mine.length) { await setProofs(newRes, (await getProofs(newRes)).concat(mine)); await setProofs(pfKey, []); }
+      }
+      if (newRes) out.res = newRes; else delete out.res;
       if (fd.get('est')) out.est = true; else delete out.est;
       if (isNew) day.events.push(out);
       saveTrip();
@@ -4022,7 +4045,16 @@ function openResDetail(id, hotelActions = true, editing = false) {
           ${r.phone ? `<a class="rd-b" href="${telHref(r.phone)}">${ic('phone')} ${esc(r.phone)}</a>` : ''}`;
       }
       if (hasProof) acts += `<button type="button" class="rd-b" data-a="showproof">🎫 憑證</button>`;
-      body.innerHTML = `${resHeroHtml(r, h, loc)}${info}${note ? `<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(note)}</div>` : ''}<div class="rd-acts">${acts}</div>`;
+      /* 一般預約（不含住宿、航班，那兩種的行程卡本來就開這個視窗）：列出連到它的行程卡，要改行程卡內容或加一張都從這裡 */
+      let cards = '';
+      if (!isHotel && r.icon !== 'flight') {
+        const evs = fltEvents(id);
+        cards = `<div class="rd-grp" style="margin-top:14px">行程卡</div>` + (evs.length
+          ? evs.map(({ d, e }) => `<button type="button" class="btn btn-ghost btn-block" data-a="evopen" data-d="${esc(d.id)}" data-e="${esc(e.id)}" style="margin-bottom:8px">${esc(md(d.date))} ${esc(e.time)} ${esc(e.title)}</button>`).join('')
+          : '<div class="muted small" style="margin-bottom:8px">還沒有行程卡連到這筆預約。</div>')
+          + '<button type="button" class="btn btn-block" data-a="addev">＋ 加到行程</button>';
+      }
+      body.innerHTML = `${resHeroHtml(r, h, loc)}${info}${note ? `<div class="note" style="margin-top:12px;white-space:pre-wrap">${esc(note)}</div>` : ''}<div class="rd-acts">${acts}</div>${cards}`;
     }
 
     function drawEdit(h, r, loc, status) {
@@ -4115,6 +4147,22 @@ function openResDetail(id, hotelActions = true, editing = false) {
       if (e.target.closest('[data-a=taxi]')) return showTaxiCard(getList('taxi')[0] || TAXI[0]);
       const ee = e.target.closest('[data-a=evedit]');
       if (ee) { const d = trip.days.find(x => x.id === ee.dataset.d), ev = d && d.events.find(x => x.id === ee.dataset.e); return ev ? openEventEditor(d, ev) : toast('找不到這張行程卡'); }
+      const eo = e.target.closest('[data-a=evopen]');
+      if (eo) { const d = trip.days.find(x => x.id === eo.dataset.d); return d && d.events.some(x => x.id === eo.dataset.e) ? openEventDetail(d, eo.dataset.e) : toast('找不到這張行程卡'); }
+      if (e.target.closest('[data-a=addev]')) {
+        const r = getList('res').find(x => x.id === id);
+        if (!r) return;
+        const tm = /(\d{1,2})[:：](\d{2})/.exec(r.when || '');
+        const type = { boat: 'TRANSPORT', train: 'TRANSPORT', taxi: 'TRANSPORT', food: 'FOOD', cafe: 'CAFE', bag: 'SHOP' }[r.icon] || 'SIGHT';
+        const preset = { res: id, title: r.name, type, time: tm ? `${tm[1].padStart(2, '0')}:${tm[2]}` : '12:00' };
+        return openSheet('加到哪一天？', sortedDays().map(d => `<button type="button" class="btn btn-ghost btn-block" data-day="${esc(d.id)}" style="margin-bottom:8px">${esc(dateLabel(d.date))}　${esc(d.title)}</button>`).join(''), (b2, en2) => {
+          b2.onclick = ev => {
+            const bt = ev.target.closest('[data-day]');
+            const d = bt && trip.days.find(x => x.id === bt.dataset.day);
+            if (d) { closeSheet(en2); openEventEditor(d, null, preset); }
+          };
+        });
+      }
       if (e.target.closest('[data-a=done]')) { editing = false; refreshBehind(); return draw(); }
       if (e.target.closest('[data-a=copyconf]')) return copyText(String((store.get(K.res, {})[id] || {}).conf || ''));
       if (e.target.closest('[data-a=showproof]')) {
