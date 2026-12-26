@@ -606,6 +606,15 @@ html.dark .emg-wrap .fold-card { background: rgba(229, 72, 77, .10); border-colo
 .rd-conf { border: 0; font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; font-weight: 700; }
 /* 從行程卡點進來：提醒、路程、說明、按鈕都收進同一張深藍卡 */
 .rd-hero .rd-conf { max-width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+/* 預約號碼：每個編號一行、①②對齊；不能長按選字（只留「複製」按鈕） */
+.rd-code { display: flex; align-items: flex-start; gap: 8px; width: auto; }
+.rd-code .rc-i { flex: none; }
+.rd-code .rc-t { flex: 1; min-width: 0; display: block; }
+.rd-code .cl { display: flex; gap: .5em; align-items: baseline; font-variant-numeric: tabular-nums; }
+.rd-code .cl-m { flex: none; min-width: 1.3em; text-align: center; font-size: 14px; }
+.rd-code .cl-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rd-code .rc-cp { flex: none; align-self: center; background: rgba(255, 255, 255, .28); border-radius: 6px; padding: 1px 8px; font-size: 12px; }
+.rd-code, .rd-code *, .pin-conf, .ev-card, .det-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .rd-hero .m-warn { margin-top: 10px; background: #FEE2E2; color: #B91C1C; border-radius: 10px; padding: 7px 10px; font-size: 14px; font-weight: 800; line-height: 1.5; }
 .rd-hero .m-line { margin-top: 8px; font-size: 14px; line-height: 1.55; font-weight: 600; opacity: .92; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rd-hero .m-line.m-note { font-size: 14.5px; font-weight: 700; opacity: 1; }
@@ -1353,6 +1362,13 @@ function watchParens() {
 const nl = s => esc(s).replace(/\r?\n/g, '<br>');
 /* 圖示＋多行文字：每行開頭的空格（半形、全形）顯示時忽略，對齊交給版面 */
 const hangHtml = (sym, s, cls = '') => `<div class="${cls} hang"><span class="hg-i">${sym}</span><span class="hg-t">${esc(String(s).replace(/^[ \t　]+/gm, ''))}</span></div>`;
+/* 預約號碼區塊：一個編號一行；開頭是 ①②、1. 之類的標號就獨立一欄，上下對齊。整塊不可選字，點一下＝複製 */
+const CODE_MARK_RE = /^([①-⑳❶-❿]|\(?\d{1,2}[.)）、])\s*/;
+const cardLinesHtml = t => String(t).split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(x => {
+  const m = CODE_MARK_RE.exec(x);
+  return m ? `<span class="cl"><span class="cl-m">${esc(m[1])}</span><span class="cl-t">${esc(x.slice(m[0].length))}</span></span>` : `<span class="cl"><span class="cl-t">${esc(x)}</span></span>`;
+}).join('');
+const codeBtnHtml = (icon, text) => `<button type="button" class="pin-conf rd-conf rd-code" data-a="copyconf"><span class="rc-i">${icon}</span><span class="rc-t">${cardLinesHtml(text)}</span><span class="rc-cp">複製</span></button>`;
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const WEEK = '日一二三四五六';
 const WEEK_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -2115,7 +2131,7 @@ function renderDay(day) {
     ${day.branches ? `<div class="branch-toggle" id="branchSeg">
       <button data-b="A" class="${br === 'A' ? 'on' : ''}">${esc(planName('A', day.branches.A))}</button>
       <button data-b="B" class="${br === 'B' ? 'on' : ''}">${esc(planName('B', day.branches.B))}</button></div>` : ''}
-    ${hasRain(day) ? `<div class="branch-toggle rain-toggle">
+    ${hasRain(day) || ui.editing ? `<div class="branch-toggle rain-toggle">
       <button data-rain="0" class="${rain ? '' : 'on'}">☀️ 晴天行程</button>
       <button data-rain="1" class="${rain ? 'on' : ''}">☔ 雨天行程<small id="rainPct"></small></button></div>` : ''}
     <div class="tl-bar">
@@ -2144,7 +2160,7 @@ function renderDay(day) {
     else if (act === 'toggle-edit') { ui.editing = !ui.editing; saveUi(); renderDay(day); toast(ui.editing ? '編輯模式：每個行程下方可直接編輯／刪除' : '已關閉編輯模式'); }
     else if (act === 'hotel') openHotel();
     else if (act === 'lights') openDayLights(day, loc);
-    else if (act === 'add-ev') openEventEditor(day, null);
+    else if (act === 'add-ev') openEventEditor(day, null, hasRain(day) ? { wx: rainOn(day) ? 'rain' : 'sun' } : null);
     else if (act === 'wx-retry') renderWeather(day, true);
   };
   renderWeather(day);
@@ -2260,12 +2276,13 @@ async function applyHeroImage(day) {
 function eventsFor(day, br) {
   return day.events
     .filter(e => !e.branch || !day.branches || e.branch === br)
+    .filter(e => !e.wx || e.wx === (rainOn(day) ? 'rain' : 'sun'))
     .sort((a, b) => toMin(a.time) - toMin(b.time));
 }
 
 /* 雨天備案（3C）：雨天模式下有 rain 的行程換成雨備內容（A/B 照舊），有 rainNote 的只加提醒 */
-const hasRain = day => day.events.some(e => e.rain || e.rainNote);
-const rainOn = day => !!(ui.rain || {})[day.id] && hasRain(day);
+const hasRain = day => day.events.some(e => e.rain || e.rainNote || e.wx);
+const rainOn = day => !!(ui.rain || {})[day.id] && (hasRain(day) || !!ui.editing);   // 編輯模式下即使還沒有雨天內容，也能切到雨天頁籤新增
 const viewEv = (day, e) => e && e.rain && rainOn(day) ? Object.assign({}, e, e.rain, { id: e.id, wasTitle: e.title }) : e;
 /* 行程卡視窗裡的三顆輔助按鈕（紅線卡、菜單翻譯、看菜單）：預設餐廳類型開、其他關，可在編輯畫面逐張開關，選擇存在 e.tools */
 const TOOL_KEYS = [['redline', '紅線卡'], ['menu', '菜單翻譯'], ['shopmenu', '看菜單（附照片）']];
@@ -2321,7 +2338,7 @@ function renderTimelineHtml(day, br) {
     const pid = proofId(e);
     const pf = proofCount(pid, local);
     const card = e.res ? (local[e.res] || {}).card : '';
-    const rainTag = e.wasTitle ? '☔ 雨備' : rain && e.rainNote ? '☔ 雨天注意' : '';
+    const rainTag = e.wasTitle ? '☔ 雨備' : e.wx === 'rain' ? '☔ 雨天專屬' : e.wx === 'sun' ? '☀️ 晴天專屬' : rain && e.rainNote ? '☔ 雨天注意' : '';
     if (!ui.editing && (ui.compact || cls === 'past')) {
       return `<div class="ev one type-${esc(e.type)} ${cls}" role="button" tabindex="0" data-ev="${esc(e.id)}">
         <span class="tm">${esc(e.label || e.time)}</span>${cls === 'past' ? '<span class="ck">✓</span>' : '<span class="dt"></span>'}
@@ -2551,6 +2568,13 @@ function openEventEditor(day, e, preset) {
     <label class="field"><span>注意事項 ( 紅字 )</span><textarea name="warn" rows="2" class="tap-edit">${esc(v.warn || '')}</textarea></label>
     <label class="field"><span>說明</span><textarea name="sub" rows="4" class="tap-edit">${esc(v.sub || '')}</textarea></label>
     ${brOpts}
+    <label class="field"><span>晴雨分類</span><select name="wx"><option value="">晴天、雨天都顯示</option><option value="sun" ${v.wx === 'sun' ? 'selected' : ''}>只在晴天行程</option><option value="rain" ${v.wx === 'rain' ? 'selected' : ''}>只在雨天行程</option></select></label>
+    <div id="rainGrp"><div class="rd-grp">☔ 雨天版本 ( 雨天行程改顯示這裡填的；留空＝照原樣 )</div>
+      <label class="field"><span>雨天時的標題</span><input name="r_title" value="${esc((v.rain || {}).title || '')}"></label>
+      <label class="field"><span>雨天時的說明</span><textarea name="r_sub" rows="3" class="tap-edit">${esc((v.rain || {}).sub || '')}</textarea></label>
+      <label class="field"><span>雨天時的注意事項 ( 紅字 )</span><textarea name="r_warn" rows="2" class="tap-edit">${esc((v.rain || {}).warn || '')}</textarea></label>
+      <label class="field"><span>雨天時的 Google Maps</span><input name="r_map" value="${esc((v.rain || {}).map || '')}"></label>
+      <label class="field"><span>雨天提醒 ( 加在原行程上 )</span><textarea name="rainNote" rows="2" class="tap-edit">${esc(v.rainNote || '')}</textarea></label></div>
     <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>此為預估時間</label>
     <label class="field"><span>時間的顯示文字</span><input name="label" value="${esc(v.label || '')}"></label>
     <div class="row2"><label class="field"><span>電話</span><input name="phone" inputmode="tel" value="${esc(v.phone || '')}"></label>
@@ -2570,6 +2594,11 @@ function openEventEditor(day, e, preset) {
     bindTextEditor(f.sub, '說明');
     bindTextEditor(f.desc, '備註');
     bindTextEditor(f.warn, '注意事項');
+    bindTextEditor(f.r_sub, '雨天說明');
+    bindTextEditor(f.r_warn, '雨天注意事項');
+    bindTextEditor(f.rainNote, '雨天提醒');
+    const syncWx = () => { $('#rainGrp', body).style.display = f.wx.value ? 'none' : ''; };
+    f.wx.onchange = syncWx; syncWx();
     /* 圖片先放在暫存清單，按「儲存」才寫進手機；按取消不會動到原本的圖 */
     let pics = [], picsDirty = false;
     const box = $('#evProofs', body);
@@ -2611,6 +2640,17 @@ function openEventEditor(day, e, preset) {
         if (val) out[k] = val; else delete out[k];
       });
       if (link) out.link = link; else delete out.link;
+      /* 晴雨分類：wx＝只在晴天／只在雨天；沒分類的行程可另外填「雨天版本」，雨天行程就改顯示那份 */
+      const wx = (fd.get('wx') || '').toString();
+      if (wx) { out.wx = wx; delete out.rain; delete out.rainNote; }
+      else {
+        delete out.wx;
+        const rr = Object.assign({}, out.rain);
+        [['title', 'r_title'], ['sub', 'r_sub'], ['warn', 'r_warn'], ['map', 'r_map']].forEach(([k, n]) => { const val = (fd.get(n) ?? '').toString().replace(/\r\n/g, '\n').trim(); if (val) rr[k] = val; else delete rr[k]; });
+        if (Object.keys(rr).length) out.rain = rr; else delete out.rain;
+        const rn = (fd.get('rainNote') ?? '').toString().replace(/\r\n/g, '\n').trim();
+        if (rn) out.rainNote = rn; else delete out.rainNote;
+      }
       TOOL_KEYS.forEach(([k]) => { const cb = f['tool_' + k]; if (cb) setTool(out, k, cb.checked); });
       if (picsDirty) await setProofs(pfKey, pics);
       /* 原本沒連預約、這次選了預約：這張卡自己的憑證併進預約，避免兩邊各一份 */
@@ -4017,7 +4057,7 @@ function resDesc(r, loc) { return [r && r.how, loc.note].map(s => typeof s === '
 /* 視窗上半的深藍主卡：住宿＝名稱／Check-In、Out／地址；航班＝航班號／起飛、抵達／日期；其他預約＝名稱／時間 */
 function resHeroHtml(r, h, loc) {
   const desc = r.icon === 'flight' ? String(r.how || '') : resDesc(r, loc);
-  const code = typeof loc.conf === 'string' && loc.conf ? `<button type="button" class="pin-conf rd-conf" data-a="copyconf">🎫 ${esc(loc.conf)}　複製</button>` : '';
+  const code = typeof loc.conf === 'string' && loc.conf ? codeBtnHtml('🎫', loc.conf) : '';
   if (h) return `<div class="rd-hero"><div class="rd-nmrow"><div class="rd-nm ja">${esc(h.name)}</div><div class="rd-zh">${esc(HOTEL.zh)}</div></div>
     <div class="rd-tiles"><div class="rd-tile"><small>CHECK-IN</small><b>${esc(hm(h.checkIn))}</b></div><div class="rd-tile"><small>CHECK-OUT</small><b>${esc(hm(h.checkOut))}</b></div></div>
     <div class="rd-addr ja"><span>📍</span><span>${esc(h.addr)}</span></div>${code}</div>`;
@@ -4088,8 +4128,7 @@ function openResDetail(id, hotelActions = true, editing = false, focus = null) {
         const desc = resDesc(r, loc);
         /* 預約號碼只出現一次：有「行程卡顯示」（🔒 號碼｜時間｜人數）就用它，沒有才用訂位代碼 */
         const conf = typeof loc.conf === 'string' ? loc.conf.trim() : '';
-        const codeTxt = card ? `🔒 ${card}` : conf ? `🎫 ${conf}` : '';
-        const code = codeTxt ? `<button type="button" class="pin-conf rd-conf" data-a="copyconf">${esc(codeTxt)}　複製</button>` : '';
+        const code = card ? codeBtnHtml('🔒', card) : conf ? codeBtnHtml('🎫', conf) : '';
         acts = `${hasMap ? `<a class="rd-b p" href="${mapUrl(fe.map || fe.addr)}" target="_blank" rel="noopener">${ic('map')} Google Maps</a>` : ''}
           ${hasProof ? `<button type="button" class="rd-b p" data-a="showproof">🎫 出示 QR（${proofCount(id)}）</button>` : ''}
           ${safeUrl(url) ? `<a class="rd-b" href="${esc(url)}" target="_blank" rel="noopener">${ic('link')} 官網 / 預約</a>` : ''}
