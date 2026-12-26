@@ -341,6 +341,12 @@ html.dark .date-tabs { background: rgba(15, 23, 42, .92); }
 /* 小圓鈕：圖示＋「現在」小字，不蓋住行程卡文字 */
 .now-fab { width: 50px; height: 50px; padding: 0; border-radius: 50%; flex-direction: column; justify-content: center; gap: 1px; font-size: 10px; }
 .now-fab svg { width: 18px; height: 18px; }
+/* 2026-12-26 頁面內容往左挪一點（Aaron 目視偏右）：--nudge 可調，0 ＝ 不移；底部分頁列與「現在」浮動鈕不動 */
+:root { --nudge: 6px; }
+main { position: relative; left: calc(var(--nudge) * -1); }
+.topbar { padding-left: calc(max(16px, calc((100% - 608px) / 2)) - var(--nudge)); padding-right: calc(max(16px, calc((100% - 608px) / 2)) + var(--nudge)); }
+.topbar #countdown { right: calc(max(16px, calc((100% - 608px) / 2)) + var(--nudge)); }
+.date-tabs { margin-right: calc(-16px - var(--nudge)); padding-right: calc(16px + var(--nudge)); }
 /* 錢包：換算收成一列、進階區 */
 .conv-card summary, .adv-card summary { font-family: var(--sans); font-size: 14.5px; }
 .conv-card .conv-sum { margin-left: auto; font-family: var(--num); font-size: 13px; color: var(--muted); font-weight: 700; }
