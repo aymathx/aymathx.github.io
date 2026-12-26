@@ -1269,6 +1269,7 @@ const ICONS = {
   refresh: '<path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>',
   edit: '<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
   trash: '<path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>',
+  copy: '<path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>',
   gear: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>',
   block: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/>',
   globe: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>',
@@ -2131,7 +2132,7 @@ function renderDay(day) {
     ${day.branches ? `<div class="branch-toggle" id="branchSeg">
       <button data-b="A" class="${br === 'A' ? 'on' : ''}">${esc(planName('A', day.branches.A))}</button>
       <button data-b="B" class="${br === 'B' ? 'on' : ''}">${esc(planName('B', day.branches.B))}</button></div>` : ''}
-    ${hasRain(day) || ui.editing ? `<div class="branch-toggle rain-toggle">
+    ${hasRain(day) ? `<div class="branch-toggle rain-toggle">
       <button data-rain="0" class="${rain ? '' : 'on'}">☀️ 晴天行程</button>
       <button data-rain="1" class="${rain ? 'on' : ''}">☔ 雨天行程<small id="rainPct"></small></button></div>` : ''}
     <div class="tl-bar">
@@ -2147,6 +2148,7 @@ function renderDay(day) {
     const a = e.target.closest('[data-act],[data-ev],[data-b],[data-rain],[data-cv],[data-proof]');
     if (!a) return;
     if (a.dataset.act === 'ev-edit') { e.stopPropagation(); return openEventEditor(day, findEvent(day, a.dataset.id)); }
+    if (a.dataset.act === 'ev-copy') { e.stopPropagation(); return openEventCopy(day, a.dataset.id); }
     if (a.dataset.act === 'ev-del') { e.stopPropagation(); return deleteEvent(day, a.dataset.id); }
     if (a.dataset.proof) return showProofs([a.dataset.proof], a.dataset.proof);
     if (a.dataset.ev) return openEventDetail(day, a.dataset.ev);
@@ -2276,13 +2278,14 @@ async function applyHeroImage(day) {
 function eventsFor(day, br) {
   return day.events
     .filter(e => !e.branch || !day.branches || e.branch === br)
-    .filter(e => !e.wx || e.wx === (rainOn(day) ? 'rain' : 'sun'))
+    .filter(e => !e.wx || !hasRain(day) || e.wx === (rainOn(day) ? 'rain' : 'sun'))
     .sort((a, b) => toMin(a.time) - toMin(b.time));
 }
 
 /* 雨天備案（3C）：雨天模式下有 rain 的行程換成雨備內容（A/B 照舊），有 rainNote 的只加提醒 */
-const hasRain = day => day.events.some(e => e.rain || e.rainNote || e.wx);
-const rainOn = day => !!(ui.rain || {})[day.id] && (hasRain(day) || !!ui.editing);   // 編輯模式下即使還沒有雨天內容，也能切到雨天頁籤新增
+/* 這天分不分晴／雨：看「編輯這天」的勾選（day.wxSplit）；舊資料沒勾過就看有沒有雨天內容 */
+const hasRain = day => day.wxSplit != null ? !!day.wxSplit : day.events.some(e => e.rain || e.rainNote || e.wx);
+const rainOn = day => !!(ui.rain || {})[day.id] && hasRain(day);
 const viewEv = (day, e) => e && e.rain && rainOn(day) ? Object.assign({}, e, e.rain, { id: e.id, wasTitle: e.title }) : e;
 /* 行程卡視窗裡的三顆輔助按鈕（紅線卡、菜單翻譯、看菜單）：預設餐廳類型開、其他關，可在編輯畫面逐張開關，選擇存在 e.tools */
 const TOOL_KEYS = [['redline', '紅線卡'], ['menu', '菜單翻譯'], ['shopmenu', '看菜單（附照片）']];
@@ -2354,7 +2357,7 @@ function renderTimelineHtml(day, br) {
         ${e.sub ? `<div class="ev-sub">${esc(e.sub)}</div>` : ''}
         ${card ? hangHtml('🔒', card, 'ev-card') : ''}
         ${e.wasTitle ? `<div class="ev-was">原：${esc(e.wasTitle)}</div>` : ''}
-        <div class="ev-tools"><button class="btn btn-sm btn-ghost" data-act="ev-edit" data-id="${esc(e.id)}">${ic('edit')} 編輯</button><button class="btn btn-sm btn-danger" data-act="ev-del" data-id="${esc(e.id)}">${ic('trash')} 刪除</button></div>
+        <div class="ev-tools"><button class="btn btn-sm btn-ghost" data-act="ev-edit" data-id="${esc(e.id)}">${ic('edit')} 編輯</button><button class="btn btn-sm btn-ghost" data-act="ev-copy" data-id="${esc(e.id)}">${ic('copy')} 複製</button><button class="btn btn-sm btn-danger" data-act="ev-del" data-id="${esc(e.id)}">${ic('trash')} 刪除</button></div>
       </div></div>`;
   }).join('');
 }
@@ -2445,6 +2448,44 @@ async function renderWeather(day, force = false) {
 
 /* ---------- 行程詳情與編輯 ---------- */
 function findEvent(day, id) { return day.events.find(e => e.id === id); }
+
+/* 複製行程：同一天或複製到另一天。預約連結、已訂標記、憑證圖片不跟著複製（避免同一筆預約被兩張卡共用） */
+function openEventCopy(day, id) {
+  const src = findEvent(day, id);
+  if (!src) return;
+  openSheet('複製行程', `<form id="cpForm">
+    <div class="det-sub" style="margin:0 0 12px;font-weight:700">${esc(src.title)}</div>
+    <label class="field"><span>複製到哪一天</span><select name="to">${sortedDays().map(d => `<option value="${esc(d.id)}" ${d.id === day.id ? 'selected' : ''}>${esc(dateLabel(d.date))}　${esc(d.title)}${d.id === day.id ? '（同一天）' : ''}</option>`).join('')}</select></label>
+    <label class="field"><span>開始時間</span><input type="time" name="time" value="${esc(src.time)}" required></label>
+    <div class="btn-row"><button type="button" class="btn btn-ghost" data-act="cancel">取消</button><button class="btn btn-primary">複製</button></div>
+  </form>`, (body, entry) => {
+    const f = $('#cpForm', body);
+    $('[data-act=cancel]', body).onclick = () => closeSheet(entry);
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      const to = trip.days.find(d => d.id === f.to.value);
+      if (!to) return;
+      const cp = JSON.parse(JSON.stringify(src));
+      cp.id = uid('e');
+      ['res', 'booked', 'official'].forEach(k => delete cp[k]);
+      const nt = f.time.value;
+      const mins = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+      const a = mins(src.time), b = mins(nt), c = mins(src.end);
+      if (c != null && a != null && b != null) {
+        const x = ((c + b - a) % 1440 + 1440) % 1440;
+        cp.end = String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+      }
+      if (nt !== src.time) delete cp.label;
+      cp.time = nt;
+      if (!to.branches) delete cp.branch;
+      to.events.push(cp);
+      saveTrip();
+      closeSheet(entry);
+      if (to.id !== day.id) { ui.day = to.id; saveUi(); renderTrip(); } else renderDay(day);
+      toast(`已複製到 ${md(to.date)}（${wd(to.date)}）${nt}`);
+    };
+  });
+}
 
 async function deleteEvent(day, id) {
   const e = findEvent(day, id);
@@ -2560,6 +2601,13 @@ function openEventEditor(day, e, preset) {
   const brOpts = day.branches ? `<label class="field"><span>方案</span><select name="branch">
       <option value="">兩案都有</option><option value="A" ${v.branch === 'A' ? 'selected' : ''}>只在 ${esc(planName('A', day.branches.A))}</option>
       <option value="B" ${v.branch === 'B' ? 'selected' : ''}>只在 ${esc(planName('B', day.branches.B))}</option></select></label>` : '';
+  const wxOpts = hasRain(day) ? `<label class="field"><span>晴雨分類</span><select name="wx"><option value="">晴天、雨天都顯示</option><option value="sun" ${v.wx === 'sun' ? 'selected' : ''}>只在晴天行程</option><option value="rain" ${v.wx === 'rain' ? 'selected' : ''}>只在雨天行程</option></select></label>
+    <div id="rainGrp"><div class="rd-grp">☔ 雨天版本 ( 雨天行程改顯示這裡填的；留空＝照原樣 )</div>
+      <label class="field"><span>雨天時的標題</span><input name="r_title" value="${esc((v.rain || {}).title || '')}"></label>
+      <label class="field"><span>雨天時的說明</span><textarea name="r_sub" rows="3" class="tap-edit">${esc((v.rain || {}).sub || '')}</textarea></label>
+      <label class="field"><span>雨天時的注意事項 ( 紅字 )</span><textarea name="r_warn" rows="2" class="tap-edit">${esc((v.rain || {}).warn || '')}</textarea></label>
+      <label class="field"><span>雨天時的 Google Maps</span><input name="r_map" value="${esc((v.rain || {}).map || '')}"></label>
+      <label class="field"><span>雨天提醒 ( 加在原行程上 )</span><textarea name="rainNote" rows="2" class="tap-edit">${esc(v.rainNote || '')}</textarea></label></div>` : '';
   openSheet(isNew ? '新增行程' : '編輯行程', `<form id="evForm">
     <div class="row2"><label class="field"><span>開始</span><input type="time" name="time" value="${esc(v.time)}" required></label>
       <label class="field"><span>結束</span><input type="time" name="end" value="${esc(v.end || '')}"></label></div>
@@ -2568,13 +2616,7 @@ function openEventEditor(day, e, preset) {
     <label class="field"><span>注意事項 ( 紅字 )</span><textarea name="warn" rows="2" class="tap-edit">${esc(v.warn || '')}</textarea></label>
     <label class="field"><span>說明</span><textarea name="sub" rows="4" class="tap-edit">${esc(v.sub || '')}</textarea></label>
     ${brOpts}
-    <label class="field"><span>晴雨分類</span><select name="wx"><option value="">晴天、雨天都顯示</option><option value="sun" ${v.wx === 'sun' ? 'selected' : ''}>只在晴天行程</option><option value="rain" ${v.wx === 'rain' ? 'selected' : ''}>只在雨天行程</option></select></label>
-    <div id="rainGrp"><div class="rd-grp">☔ 雨天版本 ( 雨天行程改顯示這裡填的；留空＝照原樣 )</div>
-      <label class="field"><span>雨天時的標題</span><input name="r_title" value="${esc((v.rain || {}).title || '')}"></label>
-      <label class="field"><span>雨天時的說明</span><textarea name="r_sub" rows="3" class="tap-edit">${esc((v.rain || {}).sub || '')}</textarea></label>
-      <label class="field"><span>雨天時的注意事項 ( 紅字 )</span><textarea name="r_warn" rows="2" class="tap-edit">${esc((v.rain || {}).warn || '')}</textarea></label>
-      <label class="field"><span>雨天時的 Google Maps</span><input name="r_map" value="${esc((v.rain || {}).map || '')}"></label>
-      <label class="field"><span>雨天提醒 ( 加在原行程上 )</span><textarea name="rainNote" rows="2" class="tap-edit">${esc(v.rainNote || '')}</textarea></label></div>
+    ${wxOpts}
     <label class="check-line"><input type="checkbox" name="est" ${v.est ? 'checked' : ''}>此為預估時間</label>
     <label class="field"><span>時間的顯示文字</span><input name="label" value="${esc(v.label || '')}"></label>
     <div class="row2"><label class="field"><span>電話</span><input name="phone" inputmode="tel" value="${esc(v.phone || '')}"></label>
@@ -2594,11 +2636,13 @@ function openEventEditor(day, e, preset) {
     bindTextEditor(f.sub, '說明');
     bindTextEditor(f.desc, '備註');
     bindTextEditor(f.warn, '注意事項');
-    bindTextEditor(f.r_sub, '雨天說明');
-    bindTextEditor(f.r_warn, '雨天注意事項');
-    bindTextEditor(f.rainNote, '雨天提醒');
-    const syncWx = () => { $('#rainGrp', body).style.display = f.wx.value ? 'none' : ''; };
-    f.wx.onchange = syncWx; syncWx();
+    if (f.wx) {
+      bindTextEditor(f.r_sub, '雨天說明');
+      bindTextEditor(f.r_warn, '雨天注意事項');
+      bindTextEditor(f.rainNote, '雨天提醒');
+      const syncWx = () => { $('#rainGrp', body).style.display = f.wx.value ? 'none' : ''; };
+      f.wx.onchange = syncWx; syncWx();
+    }
     /* 圖片先放在暫存清單，按「儲存」才寫進手機；按取消不會動到原本的圖 */
     let pics = [], picsDirty = false;
     const box = $('#evProofs', body);
@@ -2642,7 +2686,8 @@ function openEventEditor(day, e, preset) {
       if (link) out.link = link; else delete out.link;
       /* 晴雨分類：wx＝只在晴天／只在雨天；沒分類的行程可另外填「雨天版本」，雨天行程就改顯示那份 */
       const wx = (fd.get('wx') || '').toString();
-      if (wx) { out.wx = wx; delete out.rain; delete out.rainNote; }
+      if (!f.wx) { /* 這天沒分晴雨：原本的晴雨設定不動 */ }
+      else if (wx) { out.wx = wx; delete out.rain; delete out.rainNote; }
       else {
         delete out.wx;
         const rr = Object.assign({}, out.rain);
@@ -2689,6 +2734,8 @@ function openDayEditor(day) {
     <label class="check-line"><input type="checkbox" name="hasBranch" ${v.branches ? 'checked' : ''}>這天有 A / B 兩個方案</label>
     <label class="field"><span>A 方案</span><div class="pre-in"><b>A 方案：</b><input name="brA" value="${esc(planBare('A', v.branches?.A))}" placeholder="例：2100 搭船"></div></label>
     <label class="field"><span>B 方案</span><div class="pre-in"><b>B 方案：</b><input name="brB" value="${esc(planBare('B', v.branches?.B))}" placeholder="例：誤點 / 停航"></div></label>
+    <label class="check-line"><input type="checkbox" name="hasWx" ${day && hasRain(day) ? 'checked' : ''}>這天有 晴天 / 雨天 兩個行程</label>
+    <div class="muted small" style="margin:-6px 0 12px">勾選後這天會出現「晴天行程／雨天行程」切換；每張行程卡可以設定只在哪一邊顯示，或雨天時改顯示不同內容。沒勾選就不分晴雨，全部行程都顯示。</div>
     <label class="field"><span>備註</span><textarea name="note" class="tap-edit">${esc(v.note || '')}</textarea></label>
     <label class="field"><span>地圖名稱</span><input name="mapEmbed" value="${esc(v.mapEmbed || '')}" placeholder="例：メリケンパーク"></label>
     <label class="field"><span>地圖連結</span><input name="mapLink" type="url" value="${esc(v.mapLink || '')}" placeholder="https://maps.app.goo.gl/…"></label>
@@ -2724,6 +2771,7 @@ function openDayEditor(day) {
       out.theme = fd.get('theme');
       out.note = fd.get('note').trim();
       out.branches = fd.get('hasBranch') ? { A: planBare('A', fd.get('brA')), B: planBare('B', fd.get('brB')) } : null;
+      out.wxSplit = !!fd.get('hasWx');
       const mapEmbed = fd.get('mapEmbed').trim();
       const mapLink = safeUrl(fd.get('mapLink').trim());
       if (mapEmbed) out.mapEmbed = mapEmbed; else delete out.mapEmbed;
